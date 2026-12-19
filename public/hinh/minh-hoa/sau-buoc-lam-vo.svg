@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">
+  <!-- Sáu bước làm một cuốn vở đóng ghim -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="760" fill="#ffe3d6"/>
+  <rect x="40" y="40" width="360" height="330" rx="28" fill="#ffc83d"/>
+  <rect x="420" y="40" width="360" height="330" rx="28" fill="#a9dcf5"/>
+  <rect x="800" y="40" width="360" height="330" rx="28" fill="#ffab9a"/>
+  <rect x="40" y="400" width="360" height="330" rx="28" fill="#c9c2f5"/>
+  <rect x="420" y="400" width="360" height="330" rx="28" fill="#ffc83d"/>
+  <rect x="800" y="400" width="360" height="330" rx="28" fill="#a9dcf5"/>
+  <path d="M150 240H380V256H150Z" fill="#fff6e3"/><circle cx="150" cy="186" r="70" fill="#fff6e3"/><circle cx="150" cy="186" r="46" fill="none" stroke="#e8d5b5" stroke-width="5"/><circle cx="150" cy="186" r="20" fill="#5a4cc4"/><circle cx="295" cy="202" r="38" fill="#5a4cc4"/><circle cx="295" cy="202" r="14" fill="#fff6e3"/><path d="M305 248H380" stroke="#7fa6d8" stroke-width="5" stroke-dasharray="12 8"/>
+  <rect x="490" y="144" width="230" height="150" rx="5" fill="#fff6e3" stroke="#e8d5b5" stroke-width="3"/>
+  <rect x="486" y="134" width="230" height="150" rx="5" fill="#fff6e3" stroke="#e8d5b5" stroke-width="3"/>
+  <rect x="482" y="124" width="230" height="150" rx="5" fill="#fff6e3" stroke="#e8d5b5" stroke-width="3"/>
+  <rect x="478" y="114" width="230" height="150" rx="5" fill="#fff6e3" stroke="#e8d5b5" stroke-width="3"/>
+  <path d="M494 136h198M494 152h198M494 168h198M494 184h198M494 200h198M494 216h198M494 232h198M494 248h198" stroke="#7fa6d8" stroke-width="3.5"/>
+  <rect x="850" y="120" width="260" height="176" rx="6" fill="#5a4cc4"/><rect x="864" y="130" width="232" height="154" rx="4" fill="#fff6e3"/><path d="M878 150h90M878 166h90M878 182h90M878 198h90M878 214h90M878 230h90M878 246h90M878 262h90M992 150h90M992 166h90M992 182h90M992 198h90M992 214h90M992 230h90M992 246h90M992 262h90" stroke="#7fa6d8" stroke-width="3.5"/><path d="M980 130v154" stroke="#e8d5b5" stroke-width="4" stroke-dasharray="10 8"/>
+  <rect x="90" y="480" width="260" height="176" rx="6" fill="#5a4cc4"/><rect x="104" y="490" width="232" height="154" rx="4" fill="#fff6e3"/><path d="M118 510h90M118 526h90M118 542h90M118 558h90M118 574h90M118 590h90M118 606h90M118 622h90M232 510h90M232 526h90M232 542h90M232 558h90M232 574h90M232 590h90M232 606h90M232 622h90" stroke="#7fa6d8" stroke-width="3.5"/><path d="M220 516v28M220 590v28" stroke="#2b2553" stroke-width="9" stroke-linecap="round"/>
+  <path d="M720 492H538a66 66 0 0 0 0 132H720" fill="none" stroke="#5a4cc4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M720 503H538a55 55 0 0 0 0 110H720" fill="none" stroke="#fff6e3" stroke-width="8" stroke-linecap="round"/>
+  <path d="M720 514H538a44 44 0 0 0 0 88H720" fill="none" stroke="#fff6e3" stroke-width="8" stroke-linecap="round"/>
+  <path d="M720 525H538a33 33 0 0 0 0 66H720" fill="none" stroke="#fff6e3" stroke-width="8" stroke-linecap="round"/>
+  <path d="M472 558h26" stroke="#2b2553" stroke-width="9" stroke-linecap="round"/>
+  <rect x="904" y="466" width="160" height="196" rx="5" fill="#ff7a66"/><path d="M904 466h18v196h-18Z" fill="#d9523e"/><path d="M946 520h90v46h-90Z" fill="#fff6e3"/>
+  <path d="M880 478H1100M880 650H1100M1052 448V676" stroke="#2b2553" stroke-width="6" stroke-dasharray="15 10"/>
+
+  <rect width="1200" height="760" filter="url(#hat)" opacity=".24"/>
+  <circle cx="84" cy="84" r="28" fill="#2b2553"/><text x="84" y="95" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">1</text>
+  <text x="220" y="344" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#2b2553">Kẻ dòng</text>
+  <circle cx="464" cy="84" r="28" fill="#2b2553"/><text x="464" y="95" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">2</text>
+  <text x="600" y="344" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#2b2553">Cắt tờ và đếm</text>
+  <circle cx="844" cy="84" r="28" fill="#2b2553"/><text x="844" y="95" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">3</text>
+  <text x="980" y="344" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#2b2553">Đặt lên bìa</text>
+  <circle cx="84" cy="444" r="28" fill="#2b2553"/><text x="84" y="455" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">4</text>
+  <text x="220" y="704" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#2b2553">Đóng ghim</text>
+  <circle cx="464" cy="444" r="28" fill="#2b2553"/><text x="464" y="455" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">5</text>
+  <text x="600" y="704" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#2b2553">Gấp đôi</text>
+  <circle cx="844" cy="444" r="28" fill="#2b2553"/><text x="844" y="455" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">6</text>
+  <text x="980" y="704" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#2b2553">Xén ba mép</text>
+
+</svg>

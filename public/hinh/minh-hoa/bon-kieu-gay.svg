@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">
+  <!-- Bốn kiểu giữ trang nhìn từ đầu gáy: ghim, may chỉ, dán keo, lò xo -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="760" fill="#ffe3d6"/>
+  <rect x="40" y="40" width="550" height="330" rx="28" fill="#ffab9a"/>
+  <path d="M510 112H230a78 78 0 0 0 0 156H510" fill="none" stroke="#5a4cc4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M510 125H230a65 65 0 0 0 0 130H510" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M510 138H230a52 52 0 0 0 0 104H510" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M510 151H230a39 39 0 0 0 0 78H510" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M510 164H230a26 26 0 0 0 0 52H510" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M134 174v32M134 190h84m0 -16v32" fill="none" stroke="#2b2553" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="610" y="40" width="550" height="330" rx="28" fill="#a9dcf5"/>
+  <path d="M1080 112H800a78 78 0 0 0 0 156H1080" fill="none" stroke="#5a4cc4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M1080 125H800a65 65 0 0 0 0 130H1080" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M1080 138H800a52 52 0 0 0 0 104H1080" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M1080 151H800a39 39 0 0 0 0 78H1080" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M1080 164H800a26 26 0 0 0 0 52H1080" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M786 190H702c-26 0-26-34 0-34" fill="none" stroke="#e8553d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="788" cy="190" r="9" fill="#e8553d"/>
+  <rect x="40" y="400" width="550" height="330" rx="28" fill="#ffc83d"/>
+  <path d="M510 466H156V634H510" fill="none" stroke="#5a4cc4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="164" y="478" width="26" height="144" fill="#ff7a66"/>
+  <path d="M194 488H510M194 506H510M194 524H510M194 541H510M194 559H510M194 577H510M194 595H510M194 613H510" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="610" y="400" width="550" height="330" rx="28" fill="#c9c2f5"/>
+  <path d="M780 496H1080M780 513H1080M780 530H1080M780 547H1080M780 564H1080M780 581H1080M780 598H1080" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M780 478H1080M780 616H1080" fill="none" stroke="#5a4cc4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="780" cy="547" rx="62" ry="96" fill="none" stroke="#2b2553" stroke-width="8"/>
+
+  <rect width="1200" height="760" filter="url(#hat)" opacity=".24"/>
+  <circle cx="88" cy="88" r="30" fill="#2b2553"/><text x="88" y="100" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">1</text>
+  <text x="315" y="342" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">Ghim</text>
+  <circle cx="658" cy="88" r="30" fill="#2b2553"/><text x="658" y="100" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">2</text>
+  <text x="885" y="342" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">May chỉ</text>
+  <circle cx="88" cy="448" r="30" fill="#2b2553"/><text x="88" y="460" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">3</text>
+  <text x="315" y="702" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">Dán keo</text>
+  <circle cx="658" cy="448" r="30" fill="#2b2553"/><text x="658" y="460" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">4</text>
+  <text x="885" y="702" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">Lò xo</text>
+
+</svg>

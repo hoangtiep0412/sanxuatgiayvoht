@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">
+  <!-- Sơ đồ một cụm in offset nhìn ngang.
+       Ba ống lớn cùng bán kính 160, đặt sát nhau. -->
+  <defs>
+    <!-- Hạt màu bột phủ lên toàn hình cho hợp với ảnh bìa -->
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="760" fill="#ffe3d6"/>
+  <!-- Thân máy -->
+  <rect x="70" y="30" width="1030" height="700" rx="70" fill="#ffd0bd"/>
+
+  <!-- Giấy chạy từ dưới lên, lách giữa ống cao su và ống ép -->
+  <path d="M740 760V330Q740 120 900 120H1200" fill="none" stroke="#fff6e3" stroke-width="30"/>
+
+  <!-- Ống bản -->
+  <circle cx="420" cy="243" r="160" fill="#b9b3cf"/>
+  <circle cx="420" cy="243" r="122" fill="#dcd8ea"/>
+  <!-- Ống cao su -->
+  <circle cx="580" cy="520" r="160" fill="#2f2685"/>
+  <circle cx="580" cy="520" r="122" fill="#5a4cc4"/>
+  <!-- Ống ép -->
+  <circle cx="900" cy="520" r="160" fill="#f0ad1e"/>
+  <circle cx="900" cy="520" r="122" fill="#ffc83d"/>
+
+  <!-- Lô nước và lô mực tì vào ống bản.
+       Ống bản quay theo chiều kim đồng hồ nên gặp nước trước, rồi mực, rồi ống cao su -->
+  <g fill="#5cb8e6"><circle cx="236" cy="343" r="50"/></g>
+  <g fill="#ff7a66"><circle cx="215" cy="200" r="50"/><circle cx="300" cy="70" r="50"/></g>
+  <circle cx="236" cy="343" r="18" fill="#2f86b8"/>
+  <g fill="#c9452f"><circle cx="215" cy="200" r="18"/><circle cx="300" cy="70" r="18"/></g>
+
+  <!-- Giấy vẽ lại ở chỗ ép -->
+  <path d="M740 640V400" stroke="#fff6e3" stroke-width="30"/>
+
+  <!-- Đường đi của nước (xanh) và của hình bằng mực (cam) -->
+  <g fill="none" stroke-width="15">
+    <path d="M293 312A144 144 0 0 1 279 213" stroke="#5cb8e6"/>
+    <g stroke="#ff7a66" stroke-dasharray="40 18">
+      <path d="M338 125A144 144 0 1 1 492 368"/>
+      <path d="M508 395A144 144 0 1 0 724 520"/>
+      <path d="M732 500V330Q732 112 900 112H1200"/>
+    </g>
+  </g>
+
+  <!-- Chiều quay -->
+  <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M360 176a92 92 0 0 1 120 0M480 148v28h-28" stroke="#2f2685"/>
+    <path d="M640 453a92 92 0 0 0-120 0M520 425v28h28" stroke="#ffffff"/>
+    <path d="M840 453a92 92 0 0 1 120 0M960 425v28h-28" stroke="#2f2685"/>
+  </g>
+
+  <rect width="1200" height="760" filter="url(#hat)" opacity=".28"/>
+
+  <!-- Số chỉ dẫn -->
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="46" text-anchor="middle">
+    <g fill="#2b2553"><circle cx="136" cy="408" r="38"/><circle cx="140" cy="96" r="38"/><circle cx="420" cy="262" r="38"/><circle cx="1000" cy="210" r="38"/><circle cx="900" cy="545" r="38"/></g>
+    <circle cx="580" cy="545" r="38" fill="#ffffff"/>
+    <g fill="#ffffff"><text x="136" y="424">1</text><text x="140" y="112">2</text><text x="420" y="278">3</text><text x="900" y="561">5</text><text x="1000" y="226">6</text></g>
+    <text x="580" y="561" fill="#2b2553">4</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430">
+  <!-- Vở may giữa mở gần phẳng, vở dán keo cong lên ở gần gáy -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="430" fill="#ffe3d6"/>
+  <rect x="40" y="30" width="1120" height="370" rx="36" fill="#fff6e3"/>
+  <path d="M100 262H300Q320 262 320 274Q320 262 340 262H540" fill="none" stroke="#5a4cc4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M660 262C770 262 840 192 872 178M1100 262C990 262 920 192 888 178" fill="none" stroke="#5a4cc4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M100 249H300Q320 249 320 261Q320 249 340 249H540" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M660 249C770 249 840 182 872 177M1100 249C990 249 920 182 888 177" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M100 236H300Q320 236 320 248Q320 236 340 236H540" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M660 236C770 236 840 172 872 176M1100 236C990 236 920 172 888 176" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M100 223H300Q320 223 320 235Q320 223 340 223H540" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M660 223C770 223 840 162 872 175M1100 223C990 223 920 162 888 175" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M100 210H300Q320 210 320 222Q320 210 340 210H540" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M660 210C770 210 840 152 872 174M1100 210C990 210 920 152 888 174" fill="none" stroke="#d9bd88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="862" y="166" width="36" height="22" rx="6" fill="#ff7a66"/>
+
+  <rect width="1200" height="430" filter="url(#hat)" opacity=".24"/>
+  <text x="320" y="360" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#2b2553">May giữa: mở gần phẳng</text>
+  <text x="880" y="360" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#2b2553">Dán keo: cong ở giữa</text>
+
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470">
+  <!-- Bốn kiểu kẻ vẽ cùng một tỷ lệ -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="470" fill="#ffe3d6"/>
+  <svg x="40" y="50" width="253" height="286" viewBox="0 0 253 286"><rect width="253" height="286" fill="#fff6e3"/><path d="M0 27.5H253M0 55.0H253M0 82.5H253M0 110.0H253M0 137.5H253M0 165.0H253M0 192.5H253M0 220.0H253M0 247.5H253M0 275.0H253" fill="none" stroke="#a9c6ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M27.5 0V286M55.0 0V286M82.5 0V286M110.0 0V286M137.5 0V286M165.0 0V286M192.5 0V286M220.0 0V286M247.5 0V286" fill="none" stroke="#a9c6ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 110.0H253M0 220.0H253" fill="none" stroke="#4f7fc4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M110.0 0V286M220.0 0V286" fill="none" stroke="#4f7fc4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  <svg x="329" y="50" width="253" height="286" viewBox="0 0 253 286"><rect width="253" height="286" fill="#fff6e3"/><path d="M0 88.0H253M0 176.0H253M0 264.0H253" fill="none" stroke="#4f7fc4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  <svg x="618" y="50" width="253" height="286" viewBox="0 0 253 286"><rect width="253" height="286" fill="#fff6e3"/><path d="M0 55.0H253M0 110.0H253M0 165.0H253M0 220.0H253M0 275.0H253" fill="none" stroke="#4f7fc4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M55.0 0V286M110.0 0V286M165.0 0V286M220.0 0V286" fill="none" stroke="#4f7fc4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  <svg x="907" y="50" width="253" height="286" viewBox="0 0 253 286"><rect width="253" height="286" fill="#fff6e3"/><path d="M0 22.0H253M0 44.0H253M0 66.0H253M0 110.0H253M0 132.0H253M0 154.0H253M0 198.0H253M0 220.0H253M0 242.0H253M0 286.0H253" fill="none" stroke="#a9c6ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 88.0H253M0 176.0H253M0 264.0H253" fill="none" stroke="#4f7fc4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M88.0 0V286M176.0 0V286" fill="none" stroke="#4f7fc4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+
+  <rect width="1200" height="470" filter="url(#hat)" opacity=".24"/>
+  <text x="166" y="390" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#2b2553">Ô ly</text>
+  <text x="166" y="430" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="27" text-anchor="middle" fill="#5f5a7d">ô nhỏ 2,5 mm</text>
+  <text x="455" y="390" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#2b2553">Kẻ ngang</text>
+  <text x="455" y="430" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="27" text-anchor="middle" fill="#5f5a7d">cách nhau 8 mm</text>
+  <text x="744" y="390" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#2b2553">Ca rô</text>
+  <text x="744" y="430" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="27" text-anchor="middle" fill="#5f5a7d">ô 5 mm</text>
+  <text x="1033" y="390" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#2b2553">Kẻ kiểu Pháp</text>
+  <text x="1033" y="430" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="27" text-anchor="middle" fill="#5f5a7d">dòng nhỏ 2 mm</text>
+
+</svg>

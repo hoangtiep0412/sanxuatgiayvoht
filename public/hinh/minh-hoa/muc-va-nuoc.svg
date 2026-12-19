@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460">
+  <!-- Mặt cắt bản in: nước giữ chỗ trống, mực bám chỗ có hình -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="460" fill="#ffe3d6"/>
+
+  <!-- Bản in -->
+  <rect x="60" y="284" width="1080" height="84" rx="22" fill="#b9b3cf"/>
+  <rect x="60" y="284" width="1080" height="20" rx="10" fill="#dcd8ea"/>
+
+  <!-- Nước: lớp mỏng, mặt gợn nhẹ -->
+  <g fill="#5cb8e6">
+    <path d="M78 286V262Q98 244 124 254T180 254T236 254T292 254T346 260V286Z"/>
+    <path d="M584 286V262Q604 244 630 254T686 254T742 254T802 260V286Z"/>
+    <path d="M1004 286V262Q1024 244 1050 254T1122 262V286Z"/>
+  </g>
+  <!-- Mực: lớp dày, mép tròn -->
+  <g fill="#ff7a66">
+    <path d="M364 286Q352 222 404 222H526Q578 222 566 286Z"/>
+    <path d="M820 286Q808 222 860 222H946Q998 222 986 286Z"/>
+  </g>
+  <g fill="none" stroke="#ffc2b6" stroke-width="9" stroke-linecap="round"><path d="M398 242H480M854 242H910"/></g>
+
+  <rect width="1200" height="460" filter="url(#hat)" opacity=".28"/>
+
+  <!-- Số chỉ dẫn -->
+  <path d="M210 150v94M465 150v64M695 400v-50" stroke="#2b2553" stroke-width="6" stroke-linecap="round"/>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="46" text-anchor="middle">
+    <g fill="#2b2553"><circle cx="210" cy="115" r="40"/><circle cx="465" cy="115" r="40"/><circle cx="695" cy="410" r="40"/></g>
+    <g fill="#ffffff"><text x="210" y="131">1</text><text x="465" y="131">2</text><text x="695" y="426">3</text></g>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <!-- Một mặt của tờ in 16 trang. Hàng trên lộn ngược.
+       Hai trang cùng màu là một cặp, cộng lại bằng 17. -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="800" fill="#ffe3d6"/>
+  <rect x="112" y="74" width="1000" height="680" rx="14" fill="#2b2553" opacity=".16"/>
+  <rect x="100" y="60" width="1000" height="680" rx="14" fill="#fff6e3"/>
+
+  <g fill="#ffd9cf"><rect x="130" y="90" width="210" height="290" rx="14"/><rect x="380" y="90" width="200" height="290" rx="14"/></g>
+  <g fill="#cdeafa"><rect x="620" y="90" width="200" height="290" rx="14"/><rect x="860" y="90" width="210" height="290" rx="14"/></g>
+  <g fill="#ffe599"><rect x="130" y="420" width="210" height="290" rx="14"/><rect x="380" y="420" width="200" height="290" rx="14"/></g>
+  <g fill="#d9d3fa"><rect x="620" y="420" width="200" height="290" rx="14"/><rect x="860" y="420" width="210" height="290" rx="14"/></g>
+
+  <rect width="1200" height="800" filter="url(#hat)" opacity=".28"/>
+
+  <!-- Nếp gấp -->
+  <path d="M600 36v728M100 400h1000M360 60v680M840 60v680" stroke="#4338a8" stroke-width="6" stroke-dasharray="20 14"/>
+
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="110" text-anchor="middle" fill="#2b2553">
+    <text transform="translate(235 196) rotate(180)">5</text>
+    <text transform="translate(480 196) rotate(180)">12</text>
+    <!-- Số 9 có gạch chân để khỏi nhầm với số 6 khi lộn ngược -->
+    <g transform="translate(720 196) rotate(180)"><text>9</text><rect x="-32" y="16" width="64" height="9"/></g>
+    <text transform="translate(965 196) rotate(180)">8</text>
+    <text x="235" y="604">4</text><text x="480" y="604">13</text><text x="720" y="604">16</text><text x="965" y="604">1</text>
+  </g>
+</svg>

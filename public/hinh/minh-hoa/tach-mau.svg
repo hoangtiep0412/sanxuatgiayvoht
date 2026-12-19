@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520">
+  <!-- Cùng một tờ giấy sau mỗi lần in thêm một màu -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="520" fill="#ffe3d6"/>
+  <rect x="40" y="60" width="260" height="300" rx="16" fill="#fff6e3"/>
+  <path d="M40 298q32-18 65 0t65 0 65 0 65 0V344a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16Z" fill="#1fa6e0"/>
+  <rect x="327" y="60" width="260" height="300" rx="16" fill="#fff6e3"/>
+  <path d="M327 298q32-18 65 0t65 0 65 0 65 0V344a16 16 0 0 1-16 16H343a16 16 0 0 1-16-16Z" fill="#1fa6e0"/>
+  <path d="M377 245L457 275L537 245L507 295H407ZM457 150L512 240H402Z" fill="#ec4a92" transform="translate(0 0)"/>
+  <rect x="614" y="60" width="260" height="300" rx="16" fill="#fff6e3"/>
+  <path d="M614 298q32-18 65 0t65 0 65 0 65 0V344a16 16 0 0 1-16 16H630a16 16 0 0 1-16-16Z" fill="#1fa6e0"/>
+  <circle cx="819" cy="120" r="30" fill="#ffd534"/><path d="M664 245L744 275L824 245L794 295H694ZM744 150L799 240H689Z" fill="#ffd534"/>
+  <path d="M664 245L744 275L824 245L794 295H694ZM744 150L799 240H689Z" fill="#ec4a92" transform="translate(0 0)"/>
+  <clipPath id="g61460"><path d="M664 245L744 275L824 245L794 295H694ZM744 150L799 240H689Z"/></clipPath><g clip-path="url(#g61460)"><path d="M664 245L744 275L824 245L794 295H694ZM744 150L799 240H689Z" fill="#ee4b34" transform="translate(0 0)"/></g>
+  <rect x="901" y="60" width="260" height="300" rx="16" fill="#fff6e3"/>
+  <path d="M901 298q32-18 65 0t65 0 65 0 65 0V344a16 16 0 0 1-16 16H917a16 16 0 0 1-16-16Z" fill="#1fa6e0"/>
+  <circle cx="1106" cy="120" r="30" fill="#ffd534"/><path d="M951 245L1031 275L1111 245L1081 295H981ZM1031 150L1086 240H976Z" fill="#ffd534"/>
+  <path d="M951 245L1031 275L1111 245L1081 295H981ZM1031 150L1086 240H976Z" fill="#ec4a92" transform="translate(0 0)"/>
+  <clipPath id="g90160"><path d="M951 245L1031 275L1111 245L1081 295H981ZM1031 150L1086 240H976Z"/></clipPath><g clip-path="url(#g90160)"><path d="M951 245L1031 275L1111 245L1081 295H981ZM1031 150L1086 240H976Z" fill="#ee4b34" transform="translate(0 0)"/></g>
+  <path d="M1031 144V246M996 264L1066 264M941 130q12-14 24 0q12-14 24 0" fill="none" stroke="#2b2553" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect width="1200" height="520" filter="url(#hat)" opacity=".24"/>
+  <circle cx="170" cy="412" r="30" fill="#2b2553"/><text x="170" y="424" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">1</text>
+  <text x="170" y="482" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#2b2553">Xanh lơ</text>
+  <circle cx="457" cy="412" r="30" fill="#2b2553"/><text x="457" y="424" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">2</text>
+  <text x="457" y="482" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#2b2553">thêm Hồng sẫm</text>
+  <circle cx="744" cy="412" r="30" fill="#2b2553"/><text x="744" y="424" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">3</text>
+  <text x="744" y="482" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#2b2553">thêm Vàng</text>
+  <circle cx="1031" cy="412" r="30" fill="#2b2553"/><text x="1031" y="424" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">4</text>
+  <text x="1031" y="482" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#2b2553">thêm Đen</text>
+
+</svg>

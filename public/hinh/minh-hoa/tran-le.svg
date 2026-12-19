@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <!-- Ba vùng của một file bìa: phần tràn lề, đường cắt, vùng an toàn -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="5"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+    <clipPath id="bia"><rect x="280" y="90" width="640" height="620"/></clipPath>
+  </defs>
+  <rect width="1200" height="800" fill="#ffe3d6"/>
+
+  <!-- Hình bìa: nền và sóng vẽ ra tới hết phần tràn lề -->
+  <g clip-path="url(#bia)">
+    <rect x="280" y="90" width="640" height="620" fill="#ffc83d"/>
+    <circle cx="730" cy="290" r="62" fill="#fff0c2"/>
+    <path d="M280 520Q333 480 387 520T493 520T600 520T707 520T813 520T920 520V710H280Z" fill="#5a4cc4"/>
+    <path d="M280 590Q333 550 387 590T493 590T600 590T707 590T813 590T920 590V710H280Z" fill="#2f2685"/>
+  </g>
+  <!-- Thuyền giấy -->
+  <path d="M600 300L690 440H510Z" fill="#ffc2b6"/>
+  <path d="M600 300V440H510Z" fill="#fff6e3"/>
+  <path d="M440 410L600 470L760 410L690 510H510Z" fill="#ff7a66"/>
+  <path d="M440 410L600 470L510 510Z" fill="#e85f4a"/>
+
+  <rect width="1200" height="800" filter="url(#hat)" opacity=".28"/>
+
+  <!-- Đường cắt -->
+  <rect x="330" y="140" width="540" height="520" fill="none" stroke="#2b2553" stroke-width="6"/>
+  <!-- Vùng an toàn -->
+  <rect x="390" y="200" width="420" height="400" fill="none" stroke="#ffffff" stroke-width="7" stroke-dasharray="18 14"/>
+
+  <!-- Dấu cắt ở bốn góc -->
+  <path d="M330 30v44M870 30v44M330 726v44M870 726v44M220 140h44M220 660h44M936 140h44M936 660h44" stroke="#2b2553" stroke-width="5"/>
+
+  <!-- Số chỉ dẫn -->
+  <path d="M1040 400H900M1040 250H873M160 320h230" stroke="#2b2553" stroke-width="6"/>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="46" text-anchor="middle">
+    <g fill="#2b2553"><circle cx="1075" cy="400" r="40"/><circle cx="1075" cy="250" r="40"/><circle cx="125" cy="320" r="40"/></g>
+    <g fill="#ffffff"><text x="1075" y="416">1</text><text x="1075" y="266">2</text><text x="125" y="336">3</text></g>
+  </g>
+</svg>

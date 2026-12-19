@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 510">
+  <!-- Một tờ giấy gấp đôi có bốn trang: mặt ngoài là trang 4 và 1, mặt trong là trang 2 và 3 -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="510" fill="#ffe3d6"/>
+  <rect x="80" y="70" width="460" height="320" rx="12" fill="#fff6e3"/>
+  <path d="M110 110h170M110 140h170M110 170h170M110 200h170M110 230h170M110 260h170M110 290h170M110 320h170M110 350h170M340 110h170M340 140h170M340 170h170M340 200h170M340 230h170M340 260h170M340 290h170M340 320h170M340 350h170" stroke="#7fa6d8" stroke-width="4"/>
+  <rect x="660" y="70" width="460" height="320" rx="12" fill="#fff6e3"/>
+  <path d="M690 110h170M690 140h170M690 170h170M690 200h170M690 230h170M690 260h170M690 290h170M690 320h170M690 350h170M920 110h170M920 140h170M920 170h170M920 200h170M920 230h170M920 260h170M920 290h170M920 320h170M920 350h170" stroke="#7fa6d8" stroke-width="4"/>
+  <path d="M570 230h56m-22-22 22 22-22 22" fill="none" stroke="#2b2553" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect width="1200" height="510" filter="url(#hat)" opacity=".24"/>
+  <path d="M310 50V410" stroke="#4338a8" stroke-width="6" stroke-dasharray="18 12"/>
+  <circle cx="195" cy="230" r="46" fill="#2b2553"/><text x="195" y="248" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="55" text-anchor="middle" fill="#fff">4</text>
+  <circle cx="425" cy="230" r="46" fill="#2b2553"/><text x="425" y="248" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="55" text-anchor="middle" fill="#fff">1</text>
+  <text x="310" y="470" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#2b2553">Mặt ngoài</text>
+  <path d="M890 50V410" stroke="#4338a8" stroke-width="6" stroke-dasharray="18 12"/>
+  <circle cx="775" cy="230" r="46" fill="#2b2553"/><text x="775" y="248" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="55" text-anchor="middle" fill="#fff">2</text>
+  <circle cx="1005" cy="230" r="46" fill="#2b2553"/><text x="1005" y="248" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="55" text-anchor="middle" fill="#fff">3</text>
+  <text x="890" y="470" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#2b2553">Mặt trong</text>
+
+</svg>

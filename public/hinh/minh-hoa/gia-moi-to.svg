@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740">
+  <!-- Giá mỗi tờ theo số lượng. Số liệu giả định, đúng với ví dụ trong bài -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="740" fill="#ffe3d6"/>
+  <rect x="40" y="30" width="1120" height="680" rx="36" fill="#fff6e3"/>
+
+  <rect width="1200" height="740" filter="url(#hat)" opacity=".24"/>
+  <path d="M170 560H970" stroke="#e6d6cf" stroke-width="3"/>
+  <text x="150" y="570" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="end" fill="#5f5a7d">0</text>
+  <path d="M170 432H970" stroke="#e6d6cf" stroke-width="3"/>
+  <text x="150" y="442" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="end" fill="#5f5a7d">3.000</text>
+  <path d="M170 304H970" stroke="#e6d6cf" stroke-width="3"/>
+  <text x="150" y="314" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="end" fill="#5f5a7d">6.000</text>
+  <path d="M170 175H970" stroke="#e6d6cf" stroke-width="3"/>
+  <text x="150" y="185" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="end" fill="#5f5a7d">9.000</text>
+  <text x="170" y="606" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#5f5a7d">100</text>
+  <text x="296" y="606" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#5f5a7d">400</text>
+  <text x="549" y="606" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#5f5a7d">1.000</text>
+  <text x="970" y="606" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#5f5a7d">2.000</text>
+  <path d="M296 432V560" stroke="#5f5a7d" stroke-width="4" stroke-dasharray="8 10"/>
+  <path d="M170 432H970" stroke="#d9452f" stroke-width="10" stroke-linecap="round"/>
+  <polyline points="170.0,111.4 174.2,150.2 178.4,182.6 182.6,210.0 186.8,233.4 191.1,253.8 195.3,271.6 199.5,287.3 203.7,301.3 207.9,313.8 212.1,325.0 216.3,335.2 220.5,344.4 224.7,352.9 228.9,360.6 233.2,367.7 237.4,374.3 241.6,380.4 245.8,386.0 250.0,391.3 254.2,396.2 258.4,400.8 262.6,405.1 266.8,409.2 271.1,413.0 275.3,416.6 279.5,419.9 283.7,423.2 287.9,426.2 292.1,429.1 296.3,431.8 300.5,434.4 304.7,436.9 308.9,439.3 313.2,441.5 317.4,443.7 321.6,445.8 325.8,447.7 330.0,449.6 334.2,451.4 338.4,453.2 359.5,461.0 380.5,467.4 401.6,472.9 422.6,477.6 443.7,481.7 464.7,485.2 485.8,488.4 506.8,491.2 527.9,493.7 548.9,495.9 570.0,497.9 591.1,499.8 612.1,501.5 633.2,503.0 654.2,504.5 675.3,505.8 696.3,507.0 717.4,508.1 738.4,509.2 759.5,510.2 780.5,511.1 801.6,511.9 822.6,512.7 843.7,513.5 864.7,514.2 885.8,514.9 906.8,515.5 927.9,516.1 948.9,516.7 970.0,517.3" fill="none" stroke="#4338a8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="296" cy="432" r="15" fill="#2b2553"/>
+  <text x="990" y="434" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="start" fill="#c23a25">Kỹ thuật</text>
+  <text x="990" y="470" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="start" fill="#c23a25">số</text>
+  <text x="990" y="527" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="start" fill="#4338a8">Offset</text>
+  <text x="322" y="402" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="32" text-anchor="start" fill="#2b2553">Trên 400 tờ, offset rẻ hơn</text>
+  <text x="570" y="662" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#2b2553">Số tờ in</text>
+  <text x="80" y="76" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="28" text-anchor="start" fill="#5f5a7d">Đồng mỗi tờ</text>
+
+</svg>

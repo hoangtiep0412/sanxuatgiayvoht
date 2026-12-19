@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <!-- Ba kiểu trắng phản chiếu ba phần ánh sáng đỏ, lục, lam khác nhau. Vẽ minh họa, không phải số đo -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="600" fill="#ffe3d6"/>
+  <rect x="50" y="50" width="350" height="400" rx="22" fill="#fff0cf"/>
+  <rect x="115" y="151" width="60" height="239" rx="8" fill="#e8553d"/>
+  <rect x="195" y="172" width="60" height="218" rx="8" fill="#3fae5a"/>
+  <rect x="275" y="286" width="60" height="104" rx="8" fill="#3b7fe0"/>
+  <path d="M95 392H355" fill="none" stroke="#2b2553" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="425" y="50" width="350" height="400" rx="22" fill="#fbfaf7"/>
+  <rect x="490" y="172" width="60" height="218" rx="8" fill="#e8553d"/>
+  <rect x="570" y="172" width="60" height="218" rx="8" fill="#3fae5a"/>
+  <rect x="650" y="172" width="60" height="218" rx="8" fill="#3b7fe0"/>
+  <path d="M470 392H730" fill="none" stroke="#2b2553" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="800" y="50" width="350" height="400" rx="22" fill="#e6f0ff"/>
+  <rect x="865" y="234" width="60" height="156" rx="8" fill="#e8553d"/>
+  <rect x="945" y="203" width="60" height="187" rx="8" fill="#3fae5a"/>
+  <rect x="1025" y="140" width="60" height="250" rx="8" fill="#3b7fe0"/>
+  <path d="M845 392H1105" fill="none" stroke="#2b2553" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+  <rect width="1200" height="600" filter="url(#hat)" opacity=".24"/>
+  <text x="225" y="505" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">Trắng ngà</text>
+  <text x="600" y="505" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">Trắng trung tính</text>
+  <text x="975" y="505" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#2b2553">Trắng ánh xanh</text>
+  <text x="600" y="565" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#5f5a7d">Cột càng cao, giấy phản chiếu màu đó càng nhiều</text>
+
+</svg>

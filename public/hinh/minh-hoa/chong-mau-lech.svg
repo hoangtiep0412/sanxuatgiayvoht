@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610">
+  <!-- Bên trái các màu chồng khớp, bên phải lớp hồng sẫm bị lệch -->
+  <defs>
+    <filter id="hat" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .18  0 0 0 0 .4  0 0 0 1.4 -.62"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="610" fill="#ffe3d6"/>
+  <g transform="translate(130 50) scale(1.5)">
+  <rect x="0" y="0" width="260" height="300" rx="16" fill="#fff6e3"/>
+  <path d="M0 238q32-18 65 0t65 0 65 0 65 0V284a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z" fill="#1fa6e0"/>
+  <circle cx="205" cy="60" r="30" fill="#ffd534"/><path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z" fill="#ffd534"/>
+  <path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z" fill="#ec4a92" transform="translate(0 0)"/>
+  <clipPath id="g00"><path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z"/></clipPath><g clip-path="url(#g00)"><path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z" fill="#ee4b34" transform="translate(0 0)"/></g>
+  <path d="M130 84V186M95 204L165 204M40 70q12-14 24 0q12-14 24 0" fill="none" stroke="#2b2553" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(680 50) scale(1.5)">
+  <rect x="0" y="0" width="260" height="300" rx="16" fill="#fff6e3"/>
+  <path d="M0 238q32-18 65 0t65 0 65 0 65 0V284a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z" fill="#1fa6e0"/>
+  <circle cx="205" cy="60" r="30" fill="#ffd534"/><path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z" fill="#ffd534"/>
+  <path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z" fill="#ec4a92" transform="translate(13 7)"/>
+  <clipPath id="h00"><path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z"/></clipPath><g clip-path="url(#h00)"><path d="M50 185L130 215L210 185L180 235H80ZM130 90L185 180H75Z" fill="#ee4b34" transform="translate(13 7)"/></g>
+  <path d="M130 84V186M95 204L165 204M40 70q12-14 24 0q12-14 24 0" fill="none" stroke="#2b2553" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <rect width="1200" height="610" filter="url(#hat)" opacity=".24"/>
+  <text x="325" y="565" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#2b2553">Chồng khớp</text>
+  <text x="875" y="565" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="700" font-size="38" text-anchor="middle" fill="#2b2553">Màu hồng bị lệch</text>
+
+</svg>
