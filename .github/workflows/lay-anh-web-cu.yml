@@ -1,0 +1,37 @@
+name: Lay anh tu web cu
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lay-anh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tai anh tu sanxuatgiayvoht.pages.dev
+        run: |
+          set -e
+          BASE=https://sanxuatgiayvoht.pages.dev
+          mkdir -p public/hinh/bia public/hinh/chia-se public/hinh/minh-hoa
+          for s in ban-kem-la-gi bon-mau-muc cac-kieu-dong-gay dinh-luong-giay do-trang-giay in-offset-la-gi mot-cuon-vo-ra-doi o-ly-va-ke-ngang offset-va-ky-thuat-so tu-file-den-to-in; do
+            curl -fsSL "$BASE/hinh/bia/$s.webp" -o "public/hinh/bia/$s.webp"
+          done
+          curl -fsSL "$BASE/hinh/bia/xem-tien-ai-theo-thoi-gian-thuc.jpg" -o public/hinh/bia/xem-tien-ai-theo-thoi-gian-thuc.jpg
+          for s in trang-chu ban-kem-la-gi bon-mau-muc cac-kieu-dong-gay dinh-luong-giay do-trang-giay in-offset-la-gi mot-cuon-vo-ra-doi o-ly-va-ke-ngang offset-va-ky-thuat-so tu-file-den-to-in xem-tien-ai-theo-thoi-gian-thuc; do
+            curl -fsSL "$BASE/hinh/chia-se/$s.jpg" -o "public/hinh/chia-se/$s.jpg"
+          done
+          for s in ba-kieu-trang binh-trang bon-kieu-gay bon-kieu-ke bon-trang cham-mau chat-tang-trang chong-mau-lech cung-nang-khac-day do-cao-chu gia-moi-to may-in-offset mo-phang mot-met-vuong muc-va-nuoc sau-buoc-lam-vo tach-mau tran-le tron-mau; do
+            curl -fsSL "$BASE/hinh/minh-hoa/$s.svg" -o "public/hinh/minh-hoa/$s.svg"
+          done
+          curl -fsSL "$BASE/hinh/mo-dau.webp" -o public/hinh/mo-dau.webp
+          curl -fsSL "$BASE/hinh/bieu-tuong.svg" -o public/hinh/bieu-tuong.svg
+          curl -fsSL "$BASE/css/giao-dien.css" -o public/giao-dien-cu.css
+          curl -fsSL "$BASE/js/doi-nen.js" -o public/doi-nen.js
+          find public -type f | sort
+      - name: Luu vao kho ma
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public
+          git commit -m "Them anh, CSS va JS tu web cu sanxuatgiayvoht.pages.dev" || echo "Khong co gi moi"
+          git push
