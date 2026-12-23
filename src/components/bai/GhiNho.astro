@@ -1,0 +1,8 @@
+---
+/** Khung ghi nhớ màu vàng: các đoạn kiểu Trích dẫn đứng liền nhau. */
+import { PortableText } from "emdash/ui";
+const { node } = Astro.props;
+const doan = (node?.blocks ?? []).map((k: any) => ({ ...k, style: "normal" }));
+---
+
+<div class="ghi-nho"><PortableText value={doan} /></div>

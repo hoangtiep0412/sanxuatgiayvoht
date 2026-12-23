@@ -1,0 +1,22 @@
+---
+// Thẻ bài viết dùng ở trang chủ, trang "Tất cả bài viết" và mục "Đọc tiếp"
+import { anhBia, linkBai, ngayMay, ngayViet, oThem, type Bai } from "../utils/bai";
+
+interface Props {
+	bai: Bai;
+	hienNgay?: boolean;
+}
+
+const { bai, hienNgay = true } = Astro.props;
+const anh = anhBia(bai);
+const link = linkBai(bai);
+const ngay = bai.data.publishedAt;
+const moTa = oThem(bai).mo_ta_the || bai.data.excerpt;
+---
+
+<article class="the-bai">
+	{anh && <a href={link}><img src={anh.src} width={anh.width} height={anh.height} loading="lazy" alt={anh.alt} /></a>}
+	<h3><a href={link}>{bai.data.title}</a></h3>
+	{moTa && <p>{moTa}</p>}
+	{hienNgay && ngay && <div class="thong-tin"><time datetime={ngayMay(ngay)}>{ngayViet(ngay)}</time></div>}
+</article>

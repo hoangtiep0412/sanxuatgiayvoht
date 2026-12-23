@@ -1,0 +1,63 @@
+{
+	"in-offset-la-gi": {
+		"mo_ta_the": "Mực đi một đường vòng qua tấm cao su, và đó là lý do chữ in ra sắc nét.",
+		"muc_luc": "Vì sao mực chỉ bám đúng chỗ? | muc-va-nuoc | Vì sao mực chỉ bám đúng chỗ?\nBên trong máy có gì? | ben-trong-may | Bên trong máy có gì?\nVì sao phải đi vòng qua tấm cao su? | vi-sao-di-vong | Vì sao phải đi vòng?\nMột phát hiện nhờ quên đặt giấy | quen-dat-giay | Phát hiện nhờ quên đặt giấy\nIn tờ rời và in cuộn | to-roi-va-cuon | In tờ rời và in cuộn\nKhi nào in offset không hợp? | khi-nao-khong-hop | Khi nào không hợp?",
+		"doc_tiep": "bon-mau-muc, ban-kem-la-gi",
+		"phut_doc": 4
+	},
+	"bon-mau-muc": {
+		"muc_luc": "Mực bớt đi ánh sáng | muc-bot-di-anh-sang | Mực bớt đi ánh sáng\nNhững chấm nhỏ đánh lừa mắt | cham-nho | Những chấm nhỏ đánh lừa mắt\nVì sao các chấm phải xếp nghiêng? | xoay-cham | Vì sao các chấm phải xếp nghiêng?\nVì sao cần thêm màu đen? | muc-den | Vì sao cần thêm màu đen?\nCó in được mọi màu không? | moi-mau | Có in được mọi màu không?",
+		"doc_tiep": "ban-kem-la-gi, in-offset-la-gi",
+		"phut_doc": 3
+	},
+	"ban-kem-la-gi": {
+		"muc_luc": "Bản kẽm có phải bằng kẽm? | lam-bang-gi | Bản kẽm có phải bằng kẽm?\nHình lên bản bằng cách nào? | hinh-len-ban | Hình lên bản bằng cách nào?\nVì sao mỗi màu một bản? | moi-mau-mot-ban | Vì sao mỗi màu một bản?\nBốn màu phải khớp nhau | chong-khop | Bốn màu phải khớp nhau\nMột bản in được bao nhiêu tờ? | dung-bao-lau | Một bản in được bao nhiêu tờ?",
+		"doc_tiep": "bon-mau-muc, offset-va-ky-thuat-so",
+		"phut_doc": 3
+	},
+	"tu-file-den-to-in": {
+		"muc_luc": "1. Chuẩn bị file | chuan-bi-file | 1. Chuẩn bị file\n2. Kiểm tra file | kiem-tra-file | 2. Kiểm tra file\n3. In thử và duyệt | in-thu | 3. In thử và duyệt\n4. Bình trang | binh-trang | 4. Bình trang\n5. Ra bản in | ra-ban | 5. Ra bản in\n6. Lên máy và chỉnh | chinh-may | 6. Lên máy và chỉnh",
+		"doc_tiep": "ban-kem-la-gi, mot-cuon-vo-ra-doi",
+		"phut_doc": 4
+	},
+	"offset-va-ky-thuat-so": {
+		"muc_luc": "Khác nhau ở bản in | khac-o-ban-in | Khác nhau ở bản in\nIn bao nhiêu thì offset rẻ hơn? | so-luong | In bao nhiêu thì offset rẻ hơn?\nMỗi tờ một khác | moi-to-mot-khac | Mỗi tờ một khác\nBảng so sánh | bang-so-sanh | Bảng so sánh\nNên chọn cách nào? | chon-cach-nao | Nên chọn cách nào?",
+		"doc_tiep": "ban-kem-la-gi, mot-cuon-vo-ra-doi",
+		"phut_doc": 3
+	},
+	"mot-cuon-vo-ra-doi": {
+		"muc_luc": "Ruột và bìa đi hai đường | ruot-va-bia | Ruột và bìa đi hai đường\nSáu bước làm vở ghim | sau-buoc | Sáu bước làm vở ghim\nVì sao phải xén sau cùng? | vi-sao-xen | Vì sao phải xén sau cùng?\nVì sao số trang chia hết cho 4? | chia-het-cho-bon | Vì sao số trang chia hết cho 4?\nKhông phải cuốn nào cũng đóng ghim | kieu-khac | Không phải cuốn nào cũng đóng ghim",
+		"doc_tiep": "cac-kieu-dong-gay, o-ly-va-ke-ngang",
+		"phut_doc": 3
+	},
+	"dinh-luong-giay": {
+		"muc_luc": "Cân một mét vuông giấy | mot-met-vuong | Cân một mét vuông giấy\nNặng hơn chưa chắc dày hơn | khong-phai-do-day | Nặng hơn chưa chắc dày hơn\nCon số ấy đổi cuốn vở ra sao? | cuon-vo-nang-hon | Con số ấy đổi cuốn vở ra sao?\nTự kiểm tra bằng cân nhà bếp | tu-can | Tự kiểm tra bằng cân nhà bếp\nSố cao hơn có tốt hơn không? | so-cao-hon | Số cao hơn có tốt hơn không?",
+		"doc_tiep": "do-trang-giay, cac-kieu-dong-gay",
+		"phut_doc": 3
+	},
+	"do-trang-giay": {
+		"muc_luc": "Trắng cũng có nhiều kiểu | ba-kieu-trang | Trắng cũng có nhiều kiểu\nĐộ trắng được đo thế nào? | do-the-nao | Độ trắng được đo thế nào?\nVì sao có tờ trắng đến phát sáng? | chat-tang-trang | Vì sao có tờ trắng đến phát sáng?\nVì sao giấy cũ bị ố vàng? | giay-o-vang | Vì sao giấy cũ bị ố vàng?\nNên chọn loại nào? | chon-loai-nao | Nên chọn loại nào?",
+		"doc_tiep": "dinh-luong-giay, o-ly-va-ke-ngang",
+		"phut_doc": 3
+	},
+	"cac-kieu-dong-gay": {
+		"muc_luc": "Bốn cách giữ các trang | bon-kieu | Bốn cách giữ các trang\nGhim: nhanh và gọn | ghim | Ghim: nhanh và gọn\nMay chỉ: chắc và mở phẳng | may | May chỉ: chắc và mở phẳng\nDán keo: hợp với cuốn dày | dan-keo | Dán keo: hợp với cuốn dày\nLò xo: lật tròn một vòng | lo-xo | Lò xo: lật tròn một vòng\nBảng so sánh | bang-so-sanh | Bảng so sánh",
+		"doc_tiep": "mot-cuon-vo-ra-doi, dinh-luong-giay",
+		"phut_doc": 3
+	},
+	"o-ly-va-ke-ngang": {
+		"muc_luc": "Ô ly là cây thước nằm sẵn trên giấy | thuoc-do | Ô ly là cây thước nằm sẵn trên giấy\nChữ cao mấy ô? | chu-cao-may-o | Chữ cao mấy ô?\n4 ô ly và 5 ô ly | bon-nam-o-ly | 4 ô ly và 5 ô ly\nKhi nào dùng vở kẻ ngang? | ke-ngang | Khi nào dùng vở kẻ ngang?\nNước khác kẻ vở thế nào? | cac-nuoc | Nước khác kẻ vở thế nào?\nVì sao dòng kẻ phải mờ? | vi-sao-mo | Vì sao dòng kẻ phải mờ?",
+		"doc_tiep": "mot-cuon-vo-ra-doi, do-trang-giay",
+		"phut_doc": 4
+	},
+	"xem-tien-ai-theo-thoi-gian-thuc": {
+		"mo_ta_the": "Gói tháng không cho biết tiền đi đâu. Cách đổi phần trăm hạn mức ra đồng, kèm số thật của một tuần.",
+		"muc_luc": "Vì sao cần nhìn thấy tiền ngay lúc dùng? | vi-sao | Vì sao cần nhìn thấy tiền ngay lúc dùng?\nLần đầu tôi tính ra 4,2 triệu đồng | tinh-sai | Lần đầu tôi tính ra 4,2 triệu đồng\nCách tính theo gói, từng bước | cach-tinh | Cách tính theo gói, từng bước\nMột tuần thật trông thế nào? | so-that | Một tuần thật trông thế nào?\nNgười dùng thường được lợi gì? | giup-gi | Người dùng thường được lợi gì?\nCon số này chưa đúng ở chỗ nào? | gioi-han | Con số này chưa đúng ở chỗ nào?\nTự thử trong một tuần | tu-lam | Tự thử trong một tuần"
+	},
+	"vi-sao-giay-tham-muc": {
+		"mo_ta_the": "Nhòe nét, thấm mặt sau và hiện bóng là ba chuyện khác nhau. Thủ phạm chính không nằm ở độ dày của giấy.",
+		"muc_luc": "Ba chuyện hay bị gọi chung là \"thấm\" | ba-chuyen | Ba chuyện hay bị gọi chung là \"thấm\"\nVì sao giấy hút mực? | vi-sao-hut | Vì sao giấy hút mực?\nLớp hồ giấy: phần chống thấm không nhìn thấy | ho-giay | Lớp hồ giấy\nCây bút cũng góp phần | loai-but | Cây bút cũng góp phần\nGiấy dày hơn có hết thấm không? | dinh-luong | Giấy dày hơn có hết thấm không?\nThử một cuốn vở trong một phút | thu-mot-phut | Thử vở trong một phút\nLỡ mua cuốn vở hay lem thì làm gì? | lo-mua-roi | Lỡ mua vở hay lem",
+		"doc_tiep": "dinh-luong-giay, do-trang-giay",
+		"phut_doc": 4
+	}
+}

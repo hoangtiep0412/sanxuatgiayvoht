@@ -1,0 +1,70 @@
+---
+import { getEmDashCollection, getTaxonomyTermsWithCacheHint, getTermsForEntries } from "emdash";
+import Base from "../layouts/Base.astro";
+import TheBai from "../components/TheBai.astro";
+import { ngayMay, type Bai } from "../utils/bai";
+
+const [terms, baiKQ] = await Promise.all([
+	getTaxonomyTermsWithCacheHint("category", { includeCounts: false }),
+	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 100 }),
+]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(terms.cacheHint);
+	Astro.cache.set(baiKQ.cacheHint);
+}
+
+// Ngày mới lên đầu; các bài cùng ngày giữ thứ tự đăng trước, sau như web cũ
+const ngay = (b: Bai) => (b.data.publishedAt ? ngayMay(b.data.publishedAt) : "");
+const luc = (b: Bai) => b.data.publishedAt?.getTime() ?? 0;
+const bai = [...baiKQ.entries].sort((a, b) => ngay(b).localeCompare(ngay(a)) || luc(a) - luc(b));
+const chuyenMuc = await getTermsForEntries("posts", bai.map((b) => b.data.id), "category");
+const thuoc = (b: Bai) => (chuyenMuc.get(b.data.id) ?? []).map((t) => t.slug);
+const baiCua = (slug: string) => bai.filter((b) => thuoc(b).includes(slug));
+
+// Chuyên mục lớn, kèm các chuyên mục con. Mục không có bài thì ẩn.
+const goc = terms.data
+	.filter((t) => !t.parentId)
+	.map((t) => ({
+		...t,
+		bai: baiCua(t.slug).filter((b) => !t.children.some((c) => thuoc(b).includes(c.slug))),
+		con: t.children.map((c) => ({ ...c, bai: baiCua(c.slug) })).filter((c) => c.bai.length > 0),
+	}))
+	.filter((t) => t.bai.length > 0 || t.con.length > 0);
+const chuaXep = bai.filter((b) => thuoc(b).length === 0);
+---
+
+<Base title="Tất cả bài viết" description="Toàn bộ bài viết về in offset và cách làm vở học sinh, xếp theo chuyên mục.">
+	<main class="khung trang">
+		<h1>Tất cả bài viết</h1>
+		{bai.length === 0 && <p>Chưa có bài viết nào.</p>}
+		{
+			goc.map((t) =>
+				t.con.length > 0 ? (
+					<>
+						<h2 id={t.slug}>{t.label}</h2>
+						{t.bai.length > 0 && <div class="luoi-bai">{t.bai.map((b) => <TheBai bai={b} />)}</div>}
+						{t.con.map((c) => (
+							<section id={c.slug}>
+								<h3 class="phan-nho">{c.label}</h3>
+								<div class="luoi-bai">{c.bai.map((b) => <TheBai bai={b} />)}</div>
+							</section>
+						))}
+					</>
+				) : (
+					<section id={t.slug}>
+						<h2>{t.label}</h2>
+						<div class="luoi-bai">{t.bai.map((b) => <TheBai bai={b} />)}</div>
+					</section>
+				),
+			)
+		}
+		{
+			chuaXep.length > 0 && (
+				<section id="bai-khac">
+					<h2>Bài khác</h2>
+					<div class="luoi-bai">{chuaXep.map((b) => <TheBai bai={b} />)}</div>
+				</section>
+			)
+		}
+	</main>
+</Base>

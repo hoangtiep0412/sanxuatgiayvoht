@@ -1,0 +1,59 @@
+---
+/** Bảng. Bảng có ô canh phải được coi là bảng số: có khung, số canh phải. */
+import { PortableText } from "emdash/ui";
+import OChu from "./OChu.astro";
+const { node } = Astro.props;
+const hang: any[] = Array.isArray(node?.rows) ? node.rows : [];
+const coDau = node?.hasHeaderRow === true && hang.length > 0;
+const laSo = hang.some((h) => h.cells?.some((o: any) => o.textAlign === "right"));
+const khoi = (o: any) => [
+	{
+		_type: "block",
+		_key: o._key,
+		style: "normal",
+		children: o.content ?? [],
+		markDefs: [...(node.markDefs ?? []), ...(o.markDefs ?? [])],
+	},
+];
+const gop = (o: any) => ({
+	colspan: o.colspan > 1 ? o.colspan : undefined,
+	rowspan: o.rowspan > 1 ? o.rowspan : undefined,
+});
+---
+
+<div class={laSo ? "bang-so" : "khung-bang"}>
+	<table>
+		{
+			coDau && (
+				<thead>
+					<tr>
+						{hang[0].cells.map((o: any) => (
+							<th {...gop(o)}><PortableText value={khoi(o)} components={{ block: OChu }} /></th>
+						))}
+					</tr>
+				</thead>
+			)
+		}
+		<tbody>
+			{
+				hang.slice(coDau ? 1 : 0).map((h) => (
+					<tr>
+						{h.cells.map((o: any) => {
+							const The = o.isHeader ? "th" : "td";
+							return (
+								<The {...gop(o)}><PortableText value={khoi(o)} components={{ block: OChu }} /></The>
+							);
+						})}
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>
+
+<style is:global>
+	.bang-so { overflow-x: auto; margin: 1.4em 0; }
+	.bang-so table { width: 100%; border-collapse: collapse; background: var(--mau-khung); }
+	.bang-so th, .bang-so td { padding: .55em .8em; border: 1px solid var(--mau-vien); text-align: right; }
+	.bang-so th:first-child, .bang-so td:first-child { text-align: left; }
+</style>

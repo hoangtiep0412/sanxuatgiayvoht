@@ -1,0 +1,57 @@
+---
+/**
+ * Thân bài viết: khung ghi nhớ, hình có chú thích, bảng, nguồn tham khảo, mục lục.
+ * Cho ra đúng HTML và class của web cũ, dùng chung với giao-dien.css.
+ *
+ * <NoiDungBai content={post.data.content} mucLuc={post.data.muc_luc} />
+ *
+ * Cách viết trong trình soạn thảo:
+ *   - Khung ghi nhớ: dùng kiểu Trích dẫn (blockquote).
+ *   - Nguồn: đặt tiêu đề h2 "Nguồn tham khảo" ở cuối bài.
+ *   - Chú thích hình: **chữ** sẽ in đậm.
+ */
+import { PortableText } from "emdash/ui";
+import { tachBai } from "../lib/muc-luc";
+import Khoi from "./bai/Khoi.astro";
+import GhiNho from "./bai/GhiNho.astro";
+import Hinh from "./bai/Hinh.astro";
+import Bang from "./bai/Bang.astro";
+
+interface Props {
+	content: any;
+	mucLuc?: string | null;
+}
+const { content, mucLuc: tuyChon } = Astro.props;
+const { than, nguon, mucLuc } = tachBai(content, tuyChon);
+const components = {
+	block: Khoi,
+	type: { blockquoteGroup: GhiNho, image: Hinh, table: Bang },
+};
+---
+
+<div class="hai-cot">
+	<article class="bai">
+		<PortableText value={than as any} components={components} />
+		{
+			nguon.length > 0 && (
+				<section class="nguon">
+					<PortableText value={nguon as any} components={components} />
+				</section>
+			)
+		}
+	</article>
+	{
+		mucLuc.length > 0 && (
+			<nav class="muc-luc" aria-label="Mục lục">
+				<strong>Trong bài này</strong>
+				<ol>
+					{mucLuc.map((m) => (
+						<li>
+							<a href={`#${m.id}`}>{m.chu}</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+		)
+	}
+</div>
