@@ -1,0 +1,19 @@
+---
+/** Đoạn chữ và tiêu đề. Tiêu đề h2 có id để mục lục trỏ tới. Trích dẫn một đoạn là khung ghi nhớ. */
+import { Block } from "emdash/ui";
+const { node, ...rest } = Astro.props;
+---
+
+{
+	node.style === "h2" ? (
+		<h2 id={node.idTieuDe}>
+			<slot />
+		</h2>
+	) : node.style === "blockquote" ? (
+		<div class="ghi-nho"><p><slot /></p></div>
+	) : (
+		<Block node={node} {...(rest as any)}>
+			<slot />
+		</Block>
+	)
+}

@@ -1,0 +1,83 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta, getTermsForEntries } from "emdash";
+import Base from "../../layouts/Base.astro";
+import NoiDungBai from "../../components/NoiDungBai.astro";
+import TheBai from "../../components/TheBai.astro";
+import { TAC_GIA } from "../../cau-hinh";
+import { anhBia, anhChiaSe, ngayMay, ngayViet, oThem, phutDoc, type Bai } from "../../utils/bai";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry: bai, error, cacheHint } = await getEmDashEntry("posts", slug);
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!bai) return Astro.rewrite("/404");
+
+const seo = getSeoMeta(bai, {
+	siteUrl: Astro.url.origin,
+	path: `/bai/${slug}`,
+	defaultOgImage: new URL(anhChiaSe(bai), Astro.url).href,
+});
+
+const anh = anhBia(bai);
+const ngay = bai.data.publishedAt;
+const tacGia = bai.data.bylines?.map((b) => b.byline.displayName).join(", ") || TAC_GIA;
+
+// Bài ở chuyên mục con thì đường dẫn hiện chuyên mục con
+const cacMuc = (await getTermsForEntries("posts", [bai.data.id], "category")).get(bai.data.id) ?? [];
+const muc = cacMuc.find((t) => t.parentId) ?? cacMuc[0];
+
+// "Đọc tiếp": bài chọn tay trong ô doc_tiep, không có thì 2 bài mới nhất cùng chuyên mục
+const chonTay = (oThem(bai).doc_tiep ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+let docTiep: Bai[] = [];
+if (chonTay.length > 0) {
+	const kq = await Promise.all(chonTay.map((s) => getEmDashEntry("posts", s)));
+	docTiep = kq.flatMap((k) => (k.entry ? [k.entry] : []));
+} else if (muc) {
+	const kq = await getEmDashCollection("posts", {
+		where: { category: muc.slug },
+		orderBy: { published_at: "desc" },
+		limit: 3,
+	});
+	if (Astro.cache?.enabled) Astro.cache.set(kq.cacheHint);
+	docTiep = kq.entries.filter((b) => b.id !== bai.id).slice(0, 2);
+}
+---
+
+<Base
+	title={bai.data.title}
+	shareTitle={seo.ogTitle}
+	description={seo.description ?? bai.data.excerpt}
+	image={seo.ogImage}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	type="article"
+	publishedTime={ngay?.toISOString() ?? null}
+	modifiedTime={bai.data.updatedAt.toISOString()}
+	author={tacGia}
+	content={{ collection: "posts", id: bai.data.id, slug }}
+>
+	<main class="khung trang">
+		<div class="duong-dan"><a href="/">Trang chủ</a>{muc && <> / <a href={`/bai-viet#${muc.slug}`}>{muc.label}</a></>}</div>
+
+		<div class="dau-bai">
+			<h1 {...bai.edit.title}>{bai.data.title}</h1>
+			{bai.data.excerpt && <p class="mo-ta" {...bai.edit.excerpt}>{bai.data.excerpt}</p>}
+			<div class="thong-tin">{tacGia}{ngay && <>, <time datetime={ngayMay(ngay)}>{ngayViet(ngay)}</time></>}, đọc khoảng {phutDoc(bai)} phút</div>
+		</div>
+
+		{anh && <div class="anh-bia"><img src={anh.src} width={anh.width} height={anh.height} alt={anh.alt} /></div>}
+
+		<NoiDungBai content={bai.data.content} mucLuc={oThem(bai).muc_luc} />
+
+		{
+			docTiep.length > 0 && (
+				<section>
+					<h2>Đọc tiếp</h2>
+					<div class="luoi-bai hai-the">{docTiep.map((b) => <TheBai bai={b} hienNgay={false} />)}</div>
+				</section>
+			)
+		}
+	</main>
+</Base>

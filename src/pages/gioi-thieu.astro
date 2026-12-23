@@ -1,0 +1,32 @@
+---
+// Nếu trang quản trị có trang (Pages) với đường dẫn "gioi-thieu" thì dùng nội dung đó,
+// chưa có thì hiện lời giới thiệu của web cũ.
+import { getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+
+const { entry: trang, cacheHint } = await getEmDashEntry("pages", "gioi-thieu");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base title="Giới thiệu" description="Blog cá nhân giải thích nghề in và cách làm ra cuốn vở học sinh cho người ngoài nghề.">
+	<main class="khung trang">
+		<article class="bai giua">
+			<h1>{trang?.data.title ?? "Về blog này"}</h1>
+			<img src="/hinh/mo-dau.webp" width="1474" height="419" alt="Cuộn giấy, máy in nhỏ, năm cuốn vở nhiều màu, một cuốn vở mở và cốc bút chì" />
+			{
+				trang ? (
+					<PortableText value={trang.data.content} />
+				) : (
+					<>
+						<p>Ai cũng từng viết kín vài chục cuốn vở, nhưng ít người biết cuốn vở được làm ra thế nào. Blog này giải thích chuyện đó cho người ngoài nghề: máy in chạy ra sao, giấy khác nhau ở đâu, vì sao có cuốn mở phẳng còn có cuốn thì không.</p>
+						<h2>Blog không phải là gì</h2>
+						<p>Đây là blog cá nhân. Blog không bán vở, không nhận đặt in và không chấm điểm sản phẩm của hãng nào.</p>
+						<h2>Bài được viết thế nào</h2>
+						<p>Mỗi bài có danh sách nguồn ở cuối để bạn kiểm tra lại. AI hỗ trợ tra cứu, viết nháp, vẽ ảnh bìa và hình giải thích. Hình vẽ được đơn giản hóa cho dễ hiểu, không phải bản vẽ kỹ thuật.</p>
+					</>
+				)
+			}
+		</article>
+	</main>
+</Base>

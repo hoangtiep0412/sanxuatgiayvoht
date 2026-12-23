@@ -1,0 +1,21 @@
+---
+/** Hình có chú thích. Ảnh trong kho mã dùng thẳng đường dẫn /hinh/..., ảnh khác giao cho EmDash. */
+import { PTImage } from "emdash/ui";
+const { node } = Astro.props;
+const url: string = node?.asset?.url ?? "";
+const trongKho = url.startsWith("/hinh/");
+const chuThich = String(node?.caption ?? "").split(/\*\*(.+?)\*\*/);
+---
+
+{
+	trongKho ? (
+		<figure>
+			<img src={url} width={node.width} height={node.height} loading="lazy" alt={node.alt ?? ""} />
+			{node.caption && (
+				<figcaption>{chuThich.map((c, i) => (i % 2 ? <strong>{c}</strong> : c))}</figcaption>
+			)}
+		</figure>
+	) : (
+		<PTImage node={node} />
+	)
+}

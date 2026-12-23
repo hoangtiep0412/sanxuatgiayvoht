@@ -1,0 +1,385 @@
+/* ==========================================================
+   GIAO DIỆN CỦA CẢ BLOG
+   Sửa file này thì mọi trang đổi theo.
+
+   Mục lục:
+   1. Bảng điều khiển: màu, chữ, khoảng cách  <- sửa ở đây trước
+   2. Nền tối
+   3. Nền chung
+   4. Thanh menu nổi
+   5. Phần mở đầu trang chủ
+   6. Dải màu, nhãn vở, thẻ bài viết
+   7. Bốn mảng màu theo chủ đề
+   8. Trang bài viết
+   9. Chân trang
+   10. Điện thoại
+   ========================================================== */
+
+/* Chữ tròn cho tiêu đề (Baloo 2) và chữ bài viết (Nunito), lấy miễn phí từ Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap");
+
+
+/* ---------- 1. BẢNG ĐIỀU KHIỂN ----------
+   Mỗi dòng có dạng  --ten: gia-tri;
+   Chỉ đổi phần sau dấu hai chấm, giữ dấu chấm phẩy ở cuối. */
+:root {
+  color-scheme: light;
+
+  /* Màu */
+  --mau-nen: #fffaf3;        /* nền trang: kem */
+  --mau-dao: #ffe3d6;        /* hồng đào: đầu trang và dải màu */
+  --mau-khung: #ffffff;      /* nền của menu, thẻ bài, bảng */
+  --mau-chu: #2b2553;        /* chữ chính */
+  --mau-chu-phu: #5f5a7d;    /* chữ phụ: ngày, ghi chú */
+  --mau-nhan: #4338a8;       /* màu nhấn: tím mực học trò */
+  --mau-vien: #e6dbe0;       /* đường kẻ */
+  --mau-ghi-nho: #fff0c2;    /* nền khung ghi nhớ: vàng nhạt */
+
+  --mau-dam: #4338a8;        /* nền nút và chân trang, chữ trên đó màu trắng */
+  --mau-vang: #ffc83d;       /* dải vàng nắng */
+  --bong: 0 6px 22px rgba(67, 56, 168, .13);   /* bóng đổ */
+
+  /* Chữ */
+  --chu-tieu-de: "Baloo 2", "Nunito", "Segoe UI", sans-serif;
+  --chu-than: "Nunito", "Segoe UI", Roboto, Arial, sans-serif;
+  --co-chu: 18px;            /* cỡ chữ bài viết */
+
+  /* Khoảng cách */
+  --rong-trang: 1180px;      /* bề ngang tối đa của trang */
+  --rong-bai: 700px;         /* bề ngang cột chữ, hẹp thì dễ đọc */
+  --bo-goc: 20px;            /* độ bo góc, 0 là vuông */
+}
+
+
+/* ---------- 2. NỀN TỐI ----------
+   Nút "Nền tối" gắn data-nen="toi" vào thẻ <html>.
+   Khi đó các màu dưới đây thay cho màu ở mục 1. */
+:root[data-nen="toi"] {
+  color-scheme: dark;
+  --mau-nen: #1a1735;
+  --mau-dao: #2b2557;
+  --mau-khung: #262149;
+  --mau-chu: #f3effc;
+  --mau-chu-phu: #bdb6dc;
+  --mau-nhan: #c3bbff;
+  --mau-vien: #453e73;
+  --mau-ghi-nho: #3a3366;
+  --bong: 0 6px 22px rgba(0, 0, 0, .35);
+}
+
+
+/* ---------- 3. NỀN CHUNG ---------- */
+* { box-sizing: border-box; }
+/* Nền của html hiện ra dưới chân trang khi trang ngắn hơn màn hình */
+html { scroll-padding-top: 112px; background: var(--mau-dam); }
+
+body {
+  margin: 0;
+  background: linear-gradient(var(--mau-dao), var(--mau-nen) 560px) no-repeat var(--mau-nen);
+  color: var(--mau-chu);
+  font-family: var(--chu-than);
+  font-size: var(--co-chu);
+  line-height: 1.7;
+}
+
+/* Khung giữ nội dung ở giữa màn hình */
+.khung { max-width: var(--rong-trang); margin: 0 auto; padding: 0 24px; }
+.trang { padding-top: 48px; padding-bottom: 32px; }
+
+h1, h2, h3 { font-family: var(--chu-tieu-de); line-height: 1.25; text-wrap: balance; }
+h1 { margin: 0 0 12px; color: var(--mau-nhan); font-size: 3.1rem; font-weight: 700; line-height: 1.15; }
+h2 { margin: 48px 0 12px; font-size: 1.8rem; font-weight: 600; }
+h3 { margin: 32px 0 8px; font-size: 1.35rem; font-weight: 600; }
+p  { margin: 0 0 18px; }
+img { display: block; max-width: 100%; height: auto; border-radius: var(--bo-goc); }
+
+a { color: var(--mau-nhan); text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* Viền hiện ra khi di chuyển bằng phím Tab */
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--mau-nhan);
+  outline-offset: 3px;
+}
+
+
+/* ---------- 4. THANH MENU NỔI ----------
+   position: sticky giữ thanh menu ở mép trên khi cuộn trang */
+.dau-trang { position: sticky; z-index: 10; top: 0; padding: 16px 24px 0; }
+
+.dau-trang .khung {
+  display: flex;             /* xếp các phần tử thành một hàng ngang */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  padding: 12px 20px;
+  background: var(--mau-khung);
+  border-radius: var(--bo-goc);
+  box-shadow: var(--bong);
+}
+
+.ten-web {
+  margin-right: auto;
+  padding-left: 56px;
+  background: url("../hinh/bieu-tuong.svg") left center / 44px no-repeat;
+  color: var(--mau-chu);
+  line-height: 1.25;
+  text-decoration: none;
+}
+.ten-web strong { display: block; color: var(--mau-nhan); font-family: var(--chu-tieu-de); font-size: 1.3rem; font-weight: 700; }
+.ten-web span { display: block; color: var(--mau-chu-phu); font-size: 0.83rem; }
+
+.menu { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.menu a {
+  padding: 8px 0;
+  color: var(--mau-chu);
+  font-family: var(--chu-tieu-de);
+  font-size: 1.08rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.menu a:hover, .menu a[aria-current="page"] { color: var(--mau-nhan); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+
+/* Menu cấp 2: bấm "In ấn & làm vở" thì mở ra In offset, Làm vở */
+.menu-con { position: relative; }
+.menu-con summary { padding: 8px 0; color: var(--mau-chu); font-family: var(--chu-tieu-de); font-size: 1.08rem; font-weight: 600; cursor: pointer; list-style: none; white-space: nowrap; }
+.menu-con summary::-webkit-details-marker { display: none; }
+.menu-con summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 3px 3px 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.menu-con[open] summary::after { margin-bottom: -1px; transform: rotate(225deg); }
+.menu-con summary:hover, .menu-con[open] summary { color: var(--mau-nhan); }
+.menu-con > div { position: absolute; z-index: 20; top: 100%; left: -16px; min-width: 170px; padding: 8px 18px; background: var(--mau-khung); border: 1px solid var(--mau-vien); border-radius: 14px; box-shadow: var(--bong); }
+.menu-con > div a { display: block; padding: 10px 0; }
+
+.phan-nho { margin: 28px 0 16px; color: var(--mau-nhan); font-size: 1.6rem; }
+.nut-nen {
+  min-height: 44px;
+  padding: 6px 18px;
+  background: var(--mau-dao);
+  color: var(--mau-nhan);
+  border: 0;
+  border-radius: 22px;
+  font: 600 1rem var(--chu-tieu-de);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+
+/* ---------- 5. PHẦN MỞ ĐẦU TRANG CHỦ ---------- */
+.mo-dau { padding-top: 56px; padding-bottom: 28px; text-align: center; }
+.mo-dau h1 { font-size: 4rem; line-height: 1.1; }
+.mo-dau p { max-width: 36em; margin: 0 auto 24px; font-size: 1.12rem; text-wrap: balance; }
+.mo-dau img { width: 100%; margin: 48px auto 0; border-radius: 0; }
+
+.nut {
+  display: inline-block;
+  padding: 12px 30px;
+  background: var(--mau-dam);
+  color: #ffffff;
+  border-radius: 28px;
+  font: 600 1.15rem/1.4 var(--chu-tieu-de);
+  text-decoration: none;
+}
+.nut:hover { background: #2f2685; }
+
+
+/* ---------- 6. DẢI MÀU, NHÃN VỞ, THẺ BÀI VIẾT ---------- */
+
+/* Dải màu chạy hết bề ngang màn hình */
+.dai { padding: 72px 0; }
+.dai-trang { background: var(--mau-khung); }
+.dai-dao { background: var(--mau-dao); }
+.dai-vang { padding-bottom: 120px; background: var(--mau-vang); color: #2b2553; text-align: center; }
+.dai-vang h2 { margin: 0 0 8px; font-size: 2.1rem; }
+.dai-vang p { max-width: 36em; margin: 0 auto 24px; }
+
+/* Tiêu đề đóng khung hai viền như nhãn vở */
+.nhan-vo {
+  width: fit-content;
+  margin: 0 auto 36px;
+  padding: 12px 36px 9px;
+  background: var(--mau-khung);
+  color: var(--mau-nhan);
+  border: 2px solid var(--mau-nhan);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 4px var(--mau-khung), inset 0 0 0 5px var(--mau-nhan);
+  text-align: center;
+}
+
+.luoi-bai { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 28px; }
+.hai-the { grid-template-columns: 1fr 1fr; }
+
+.the-bai { overflow: hidden; padding-bottom: 22px; background: var(--mau-khung); border-radius: var(--bo-goc); box-shadow: var(--bong); }
+.the-bai img { width: 100%; border-radius: 0; }
+.the-bai h3 { margin: 20px 24px 6px; font-size: 1.45rem; }
+.the-bai h3 a { color: inherit; text-decoration: none; }
+.the-bai h3 a:hover { color: var(--mau-nhan); text-decoration: underline; }
+.the-bai p { margin: 0 24px 8px; color: var(--mau-chu-phu); line-height: 1.55; }
+.the-bai .thong-tin { margin: 0 24px; }
+
+.thong-tin { color: var(--mau-chu-phu); font-size: 0.94rem; }
+
+
+/* ---------- 7. BỐN MẢNG MÀU THEO CHỦ ĐỀ ----------
+   Cả bốn hình đều cắt từ một ảnh hinh/mo-dau.webp.
+   --x, --y là góc trên bên trái của chỗ cắt; --rong, --cao là kích thước;
+   --co là độ phóng. */
+.chu-de { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.chu-de h3 { margin: 16px 0 6px; font-size: 1.5rem; text-align: center; }
+.chu-de ul { margin: 0; padding: 0; list-style: none; text-align: center; }
+.chu-de li { margin-bottom: 8px; color: var(--mau-chu-phu); font-size: 0.98rem; line-height: 1.45; text-wrap: balance; }
+.chu-de li a { font-weight: 700; }
+.ghi-chu { margin: 28px 0 0; color: var(--mau-chu-phu); font-size: 0.96rem; text-align: center; }
+
+.mang { position: relative; height: 230px; overflow: hidden; background: var(--mau); border-radius: 46% 54% 42% 58% / 38% 34% 30% 28%; }
+.chu-de > :nth-child(2) .mang { border-radius: 56% 44% 52% 48% / 34% 42% 28% 32%; }
+.chu-de > :nth-child(3) .mang { border-radius: 42% 58% 48% 52% / 42% 34% 32% 26%; }
+.chu-de > :nth-child(4) .mang { border-radius: 54% 46% 58% 42% / 36% 40% 26% 32%; }
+.mang i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--rong);
+  height: var(--cao);
+  background: url("../hinh/mo-dau.webp") var(--x) var(--y) no-repeat;
+  clip-path: var(--cat, none);
+  transform: translate(-50%, -50%) scale(calc(var(--co) * var(--thu, 1)));
+}
+
+
+/* Dòng "Xem tất cả bài viết" ở trang chủ */
+.xem-het { margin: 36px 0 0; text-align: center; font: 600 1.15rem var(--chu-tieu-de); }
+
+
+/* Trang báo lỗi 404 */
+.bao-loi { text-align: center; }
+.bao-loi .mang { width: 260px; margin: 0 auto 28px; }
+
+
+/* ---------- 8. TRANG BÀI VIẾT ---------- */
+.duong-dan { margin-bottom: 16px; color: var(--mau-chu-phu); font-size: 0.94rem; }
+
+.dau-bai { max-width: 860px; }
+.dau-bai .mo-ta { max-width: var(--rong-bai); font-size: 1.2rem; line-height: 1.55; }
+.anh-bia { margin: 28px 0 48px; }
+.anh-bia img { width: 100%; border-radius: 28px; }
+
+/* Hai cột: chữ bên trái, mục lục bên phải */
+.hai-cot { display: grid; grid-template-columns: minmax(0, var(--rong-bai)) 300px; justify-content: space-between; gap: 48px; }
+
+.muc-luc { position: sticky; top: 116px; align-self: start; padding: 20px 24px 12px; background: var(--mau-khung); border-radius: var(--bo-goc); box-shadow: var(--bong); font-size: 0.97rem; line-height: 1.4; }
+.muc-luc strong { display: block; margin-bottom: 6px; color: var(--mau-nhan); font: 600 1.2rem var(--chu-tieu-de); }
+.muc-luc ol { margin: 0; padding: 0; list-style: none; }
+.muc-luc li + li { border-top: 1px solid var(--mau-vien); }
+.muc-luc a { display: block; padding: 10px 0; color: var(--mau-chu); text-decoration: none; }
+.muc-luc a:hover { color: var(--mau-nhan); text-decoration: underline; }
+
+.bai { max-width: var(--rong-bai); }
+.giua { margin-left: auto; margin-right: auto; }
+.giua > img { margin: 20px 0 32px; border-radius: 0; }
+.bai > h2 { color: var(--mau-nhan); }
+.bai > h2:first-child { margin-top: 0; }
+.bai li { margin-bottom: 8px; }
+/* Khung ghi nhớ:  <div class="ghi-nho">...</div> */
+.ghi-nho { margin: 28px 0; padding: 20px 24px; background: var(--mau-ghi-nho); border-radius: var(--bo-goc); }
+.ghi-nho > :last-child { margin-bottom: 0; }
+
+/* Hình trong bài kèm chú thích */
+.bai figure { margin: 32px 0; }
+.bai figcaption { margin-top: 12px; color: var(--mau-chu-phu); font-size: 0.94rem; line-height: 1.55; }
+
+/* Bảng rộng hơn màn hình thì cuộn trong khung này */
+.khung-bang { overflow-x: auto; margin: 24px 0; }
+.khung-bang table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 0.95rem; }
+.khung-bang th, .khung-bang td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--mau-vien); text-align: left; vertical-align: top; }
+.khung-bang thead th { border-bottom: 2px solid var(--mau-chu); }
+
+.bai code { padding: 2px 5px; background: var(--mau-khung); border: 1px solid var(--mau-vien); border-radius: 4px; font-family: Consolas, "Roboto Mono", monospace; font-size: 0.88em; overflow-wrap: anywhere; }
+.bai pre { overflow-x: auto; padding: 16px 18px; background: var(--mau-khung); border: 1px solid var(--mau-vien); border-radius: var(--bo-goc); line-height: 1.5; }
+.bai pre code { padding: 0; border: 0; overflow-wrap: normal; }
+
+.nguon { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--mau-vien); font-size: 0.94rem; }
+.nguon h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.nguon p { color: var(--mau-chu-phu); }
+
+
+/* ---------- 9. CHÂN TRANG ---------- */
+.chan-trang { position: relative; margin-top: 136px; padding: 20px 0 36px; background: var(--mau-dam); color: #ffffff; font-size: 0.98rem; }
+.chan-trang .khung { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; }
+.chan-trang p { margin: 0; }
+.chan-trang a { color: #ffffff; }
+.trang-chu + .chan-trang { margin-top: 0; }
+
+/* Đường lượn sóng phía trên chân trang: một hình SVG dùng làm khuôn cắt */
+.chan-trang::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 2px);
+  left: 0;
+  height: 56px;
+  background: var(--mau-dam);
+  --song: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 34C200 4 380 0 620 22S1120 58 1440 14V56H0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--song) center / 100% 100% no-repeat;
+  mask: var(--song) center / 100% 100% no-repeat;
+}
+
+
+/* ---------- 10. MÀN HÌNH NHỎ ---------- */
+
+/* Máy tính bảng: mục lục lên trên bài, chủ đề còn hai cột */
+@media (max-width: 960px) {
+  .hai-cot { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .muc-luc { position: static; order: -1; max-width: var(--rong-bai); }
+  .chu-de { grid-template-columns: 1fr 1fr; gap: 40px 20px; }
+  .mo-dau h1 { font-size: 3.2rem; }
+}
+
+/* Điện thoại */
+@media (max-width: 640px) {
+  :root { --co-chu: 17px; --bo-goc: 16px; }
+  html { scroll-padding-top: 20px; }
+  .khung { padding-left: 20px; padding-right: 20px; }
+  .trang { padding-top: 28px; }
+
+  h1 { font-size: 2.2rem; }
+  h2 { font-size: 1.55rem; }
+
+  /* Menu không dính theo khi cuộn, để dành chỗ đọc */
+  .dau-trang { position: static; padding: 8px 8px 0; }
+  .dau-trang .khung { padding: 10px 14px; }
+  .ten-web { flex: 1 1 0; padding-left: 48px; background-size: 38px; }
+  .ten-web strong { font-size: 1.12rem; text-wrap: balance; }
+  .ten-web span { font-size: 0.7rem; }
+  .nut-nen { padding: 6px 12px; font-size: 0.88rem; }
+  .menu { order: 3; flex-basis: 100%; justify-content: space-between; gap: 0 8px; }
+  .menu a, .menu-con summary { font-size: 0.9rem; }
+
+  .mo-dau { padding-top: 36px; overflow: hidden; }
+  .mo-dau h1 { font-size: 2.6rem; }
+  /* Phóng hình rộng hơn màn hình để hàng vở ở giữa đủ to */
+  .mo-dau img { width: 190%; max-width: none; margin: 32px 0 0 -47%; }
+
+  .dai { padding: 48px 0; }
+  .dai-vang { padding-bottom: 96px; }
+  .nhan-vo { margin-bottom: 26px; padding: 10px 26px 7px; }
+  .hai-the { grid-template-columns: 1fr; }
+  .the-bai h3 { margin: 16px 18px 6px; font-size: 1.3rem; }
+  .the-bai p, .the-bai .thong-tin { margin-left: 18px; margin-right: 18px; }
+
+  .chu-de { gap: 32px 14px; }
+  .chu-de h3 { margin-top: 10px; font-size: 1.3rem; }
+  .mang { height: 150px; --thu: .65; }
+  /* Bảng thu nhỏ để vừa màn hình điện thoại, khỏi phải kéo ngang */
+  .khung-bang table { min-width: 0; font-size: 0.88rem; }
+  .khung-bang th, .khung-bang td { padding: 10px 10px 10px 0; }
+  .bao-loi .mang { width: 170px; }
+  .anh-bia { margin: 20px 0 28px; }
+  .anh-bia img { border-radius: 18px; }
+}
+
+/* ---------- 11. BẢNG SỐ ----------
+   Trước đây nằm riêng trong bài "Hôm nay bạn dùng AI hết bao nhiêu tiền?" */
+.bang-so { overflow-x: auto; margin: 1.4em 0; }
+.bang-so table { width: 100%; border-collapse: collapse; background: var(--mau-khung); }
+.bang-so th, .bang-so td { padding: .55em .8em; border: 1px solid var(--mau-vien); text-align: right; }
+.bang-so th:first-child, .bang-so td:first-child { text-align: left; }
