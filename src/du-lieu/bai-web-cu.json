@@ -59,5 +59,11 @@
 		"muc_luc": "Ba chuyện hay bị gọi chung là \"thấm\" | ba-chuyen | Ba chuyện hay bị gọi chung là \"thấm\"\nVì sao giấy hút mực? | vi-sao-hut | Vì sao giấy hút mực?\nLớp hồ giấy: phần chống thấm không nhìn thấy | ho-giay | Lớp hồ giấy\nCây bút cũng góp phần | loai-but | Cây bút cũng góp phần\nGiấy dày hơn có hết thấm không? | dinh-luong | Giấy dày hơn có hết thấm không?\nThử một cuốn vở trong một phút | thu-mot-phut | Thử vở trong một phút\nLỡ mua cuốn vở hay lem thì làm gì? | lo-mua-roi | Lỡ mua vở hay lem",
 		"doc_tiep": "dinh-luong-giay, do-trang-giay",
 		"phut_doc": 4
+	},
+	"chon-vo-o-ly-lop-1": {
+		"mo_ta_the": "4 ô ly hay 5 ô ly, giấy và gáy ra sao. Cách chọn để không mua nhầm cả chồng.",
+		"muc_luc": "Vì sao phải hỏi cô trước? | hoi-co-truoc | Vì sao phải hỏi cô trước?\nLớp 1 viết hai cỡ chữ | hai-co-chu | Lớp 1 viết hai cỡ chữ\n4 ô ly hay 5 ô ly? | bon-hay-nam | 4 ô ly hay 5 ô ly?\nGiấy: chịu được cục tẩy | giay | Giấy: chịu được cục tẩy\nĐường kẻ: thấy được mà không lấn chữ | duong-ke | Đường kẻ: thấy được mà không lấn chữ\nGáy, khổ và số trang | gay-va-kho | Gáy, khổ và số trang\nTờ ghi nhớ khi đi mua | mang-theo | Tờ ghi nhớ khi đi mua",
+		"doc_tiep": "o-ly-va-ke-ngang, vi-sao-giay-tham-muc",
+		"phut_doc": 4
 	}
 }
