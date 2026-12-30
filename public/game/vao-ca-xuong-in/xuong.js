@@ -84,7 +84,20 @@ const XUONG = (() => {
   // XE GIAO: XA là số phút một lượt tới khách (giả định). Mỗi xe tối đa CHUYEN chuyến một ngày
   const XA = { 'Trường Cầu Vồng': 15, 'Trường Đom Đóm': 25, 'Trường Bút Chì': 20, 'Trường Giấy Trắng': 40, 'Trường Diều Giấy': 35, 'Trường Hạt Mưa': 60, 'Trường Lá Bàng': 50,
     'Tiệm bánh Ú Nu': 10, 'Trà Lá Non': 15, 'Nhà sách Góc Hẻm': 20, 'Xưởng mộc Cộc Cộc': 45, 'Phòng khám Khoẻ Re': 25, 'Văn phòng Tí Tách': 15, 'Quán Cơm Ba Bát': 10, 'Kho công ty': 10, 'Kho vở nhà mình': 10, 'Đại lý miền Bắc': 110, 'Đại lý miền Trung': 90 };
-  const xa = j => XA[j.khach] || 30, XE = { nho: { ten: 'Xe 4 kiện', suc: 4, gia: 90 }, lon: { ten: 'Xe 12 kiện', suc: 12, gia: 200 }, thue: { ten: 'Xe thuê', suc: 12 } }, CHUYEN = 4, THUE = 3, MAXXE = 6;
+  // HỒ SƠ KHÁCH: khoá luôn là tên gốc. S.tk tên người chơi đặt, S.xk số phút một lượt người chơi chỉnh, S.ks { dung, tre, uy } lịch sử. Xe chạy 30 km mỗi giờ
+  const KMPHUT = .5, UYKHACH = { 'Trường Cầu Vồng': 90, 'Trường Đom Đóm': 85, 'Trường Bút Chì': 88, 'Trường Giấy Trắng': 95, 'Trường Diều Giấy': 75, 'Trường Hạt Mưa': 55, 'Trường Lá Bàng': 82,
+    'Tiệm bánh Ú Nu': 78, 'Trà Lá Non': 72, 'Nhà sách Góc Hẻm': 88, 'Xưởng mộc Cộc Cộc': 50, 'Phòng khám Khoẻ Re': 94, 'Văn phòng Tí Tách': 80, 'Quán Cơm Ba Bát': 66, 'Kho công ty': 98, 'Đại lý miền Bắc': 58, 'Đại lý miền Trung': 90 };
+  const NHOMK = { t: 'Trường học', v: 'Cửa hàng, văn phòng', c: 'Công ty, đại lý' }, nhomK = k => Object.keys(KHACH).find(n => KHACH[n].includes(k));
+  const tenK = (S, k) => (S.tk && S.tk[k]) || k, phutK = (S, k) => (S.xk && S.xk[k]) || XA[k] || 30, kmK = (S, k) => phutK(S, k) * KMPHUT;
+  const hoSo = (S, k) => { S.ks = S.ks || {}; return S.ks[k] = S.ks[k] || { dung: S.kh[k] || 0, tre: 0, uy: UYKHACH[k] || 80 }; };
+  const xemKhach = (S, k) => ({ ten: tenK(S, k), nhom: NHOMK[nhomK(k)] || '', tinh: KTINH[k] || '', than: than(S, k), phut: phutK(S, k), km: kmK(S, k), ...((S.ks || {})[k] || { dung: S.kh[k] || 0, tre: 0, uy: UYKHACH[k] || 80 }) });
+  function suaKhach(S, d) { // sửa tên hoặc khoảng cách (km) của khách d.k; đang thi thì khoá
+    if (S.ct || !nhomK(d.k)) return false;
+    if (d.ten != null) { const t = String(d.ten).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 26); if (Object.values(KHACH).flat().some(k => k !== d.k && tenK(S, k).toLowerCase() === t.toLowerCase())) return false; S.tk = { ...S.tk }; if (t && t !== d.k) S.tk[d.k] = t; else delete S.tk[d.k]; }
+    if (d.km != null) { const n = Number(d.km); if (!(n >= 1 && n <= 100)) return false; S.xk = { ...S.xk }; const p = Math.round(n / KMPHUT); if (p === XA[d.k]) delete S.xk[d.k]; else S.xk[d.k] = p; }
+    return true;
+  }
+  const xa = (S, j) => phutK(S, j.khach), XE = { nho: { ten: 'Xe 4 kiện', suc: 4, gia: 90 }, lon: { ten: 'Xe 12 kiện', suc: 12, gia: 200 }, thue: { ten: 'Xe thuê', suc: 12 } }, CHUYEN = 4, THUE = 3, MAXXE = 6;
 
   // MÙA VỤ, giả định để chơi: bốn ngày là một tháng, bắt đầu từ tháng 5. cau: mức đặt hàng, hop: loại hàng được hỏi nhiều (vị trí trong HANG)
   const NT = 4, MUA = [
@@ -355,10 +368,13 @@ const XUONG = (() => {
   const BASE = k => k === 'vc' || k === 'ql' ? 'tp' : k; // chỗ đứng chờ việc
   const vcRanh = S => { for (let i = 0; i < (S.vc || 0); i++) if (!S.ng.some(x => x.k === 'vc' && x.vi === i)) return i; return -1; };
   const vcNhanh = (S, k) => k === 'vc' && S.vc >= 3 ? .8 : 1; // từ ba người trở lên, trưởng bộ phận sắp chuyến nên đi nhanh hơn 20%
+  // Chưa có bộ phận vận chuyển thì quản lý chọn người đi chở, S.aicho: 'ql' tự chở, 'ranh' ai rảnh thì đi, hoặc tên một máy, tổ đó rảnh là đi trước
+  const aiCho = S => S.aicho && (S.aicho === 'ranh' || (MAY[S.aicho] && coMay(S, S.aicho))) ? S.aicho : 'ql';
+  const thoRanh = S => dsCo(S).filter(k => ron(S.may[k]) > 0 && !S.may[k].j).map(k => ({ k, n: ron(S.may[k]) }));
   function nguoiCho(S, ds) { // ai đi chở: thợ ở hai đầu đang rảnh, người chờ việc, tổ khác đang rảnh, rồi mới tới thợ đang chạy máy
-    const v = vcRanh(S); if (v >= 0) return 'vc'; if (!S.vc && !S.ng.some(x => x.k === 'ql')) return 'ql'; // bộ phận vận chuyển; chưa lập thì quản lý tự bốc xếp
-    ds = ds.filter(k => MAY[k]); const co = k => ron(S.may[k]) > 0, ranh = k => co(k) && !S.may[k].j;
-    return ds.find(ranh) || (S.cho > 0 ? 'cho' : 0) || dsCo(S).filter(ranh).sort((a, b) => quang(S, ds[0] || 'kho', a) - quang(S, ds[0] || 'kho', b))[0] || ds.find(co) || null;
+    const v = vcRanh(S); if (v >= 0) return 'vc'; const ai = aiCho(S), qlRanh = !S.vc && !S.ng.some(x => x.k === 'ql'); if (qlRanh && ai === 'ql') return 'ql'; // bộ phận vận chuyển; chưa lập thì theo người quản lý đã giao
+    ds = ds.filter(k => MAY[k]); const co = k => ron(S.may[k]) > 0, ranh = k => co(k) && !S.may[k].j; if (!S.vc && MAY[ai] && ranh(ai)) return ai;
+    return ds.find(ranh) || (S.cho > 0 ? 'cho' : 0) || dsCo(S).filter(ranh).sort((a, b) => quang(S, ds[0] || 'kho', a) - quang(S, ds[0] || 'kho', b))[0] || (qlRanh ? 'ql' : 0) || ds.find(co) || null;
   }
   function taoChuyen(S, l, k, a, b, kien, them) {
     const c = chuyenHang(S, a, b, kien, xeRanh(S)); c.leg *= vcNhanh(S, k); const xa = k && k !== 'cho' ? quang(S, BASE(k), a) : 0, den = S.t + xa + c.leg * (2 * c.n - 1);
@@ -429,7 +445,7 @@ const XUONG = (() => {
     for (const k of DS) { if (!S.may[k]) S.may[k] = mayMoi(0); if (S.may[k].ben == null) S.may[k].ben = 100; }
     S.tayNghe = S.tayNghe || { kho: 0, in: 0, dc: 0, gc: 0, ht: 0, dg: 0 }; if (S.tayNghe.dg == null) S.tayNghe.dg = S.tayNghe.ht; S.hung = S.hung || {}; S.no = S.no || 0; S.giaG = S.giaG || 1; S.dam = S.dam || []; S.daNoi = S.daNoi || {}; S.did = S.did || 1;
     if (!S.nv) { S.ky = ky(S); S.th = thMoi(); S.nv = taoNV(S); }
-    for (const k of DS) S.may[k].muon = S.may[k].muon || {}; S.pn = S.pn || []; S.kc = S.kc || { kho: 1, tp: 1 }; S.lap = S.lap || []; if (S.quy) S.quy = { ...quyGoc(), ...S.quy };
+    for (const k of DS) S.may[k].muon = S.may[k].muon || {}; S.ks = S.ks || {}; S.tk = S.tk || {}; S.xk = S.xk || {}; for (const k in S.ks) { const h = S.ks[k], so1 = (v, m) => Number.isFinite(+v) ? Math.max(0, +v) : m; S.ks[k] = { dung: so1(h.dung, 0), tre: so1(h.tre, 0), uy: Math.min(100, so1(h.uy, 80)) }; } for (const k in S.xk) if (!(S.xk[k] >= 1 && S.xk[k] <= 200)) delete S.xk[k]; S.pn = S.pn || []; S.kc = S.kc || { kho: 1, tp: 1 }; S.lap = S.lap || []; if (S.quy) S.quy = { ...quyGoc(), ...S.quy };
     if (!S.xeg) { const g = S.xeGiao; S.xeg = [{ id: 0, l: 'nho', n: 0, ngay: 0, c: g && !g.xong ? { di: g.di == null ? S.t : g.di, ve: g.ve, hang: g.ids.map(id => ({ j: id, kien: 1, xa: 25, toi: g.toi })) } : null }]; delete S.xeGiao; }
     if (!S.lo) { // bản 4: xưởng chia ô, hàng nằm thành lô
       S.quy = quyGoc(); S.ng = []; S.xn = 0; S.lo = []; S.tam = ''; if (!S.mb.ke) S.mb = nangMB(S.mb);
@@ -492,7 +508,7 @@ const XUONG = (() => {
     for (const k of dsCo(S)) if (S.may[k].day && motLan(S, 'khu' + k)) noi(S, MAY[k].ten, 'Khu máy chật hàng chưa chở đi, máy phải dừng. Thêm người hoặc nới rộng khu máy.', 'canh');
     const n = nghen(S);
     if (n && n.phut > 420 && motLan(S, 'nghen')) { const h = soHai(S, n.k), g = giaNang(S, n.k); noi(S, MAY[n.k].ten, `Đang nghẽn nhất xưởng: còn khoảng ${phut(n.phut)} việc phía trước.`, 'canh', h && S.tien >= MAY[h].gm ? { chu: `Mua máy số 2, ${so(MAY[h].gm)} triệu`, viec: 'muaMay', d: { k: h } } : S.tien >= g && S.may[n.k].lv < 4 ? { chu: `Nâng cấp máy, ${so(g)} triệu`, viec: 'nangCap', d: { k: n.k } } : undefined); }
-    if (S.vai === 'ql') { const dt = duTinh(S), j = S.jobs.find((j, i) => i && j.st === 'cho' && dt.xong[j.id] > j.han + 15); if (j && motLan(S, 'tre' + j.id)) noi(S, 'Quản lý', `Lệnh ${j.id} của ${j.khach} dự tính trễ ${phut(dt.xong[j.id] - j.han)}.`, 'canh', { chu: 'Cho làm trước', viec: 'xepLai', d: { id: j.id, vt: 0 } }); }
+    if (S.vai === 'ql') { const dt = duTinh(S), j = S.jobs.find((j, i) => i && j.st === 'cho' && dt.xong[j.id] > j.han + 15); if (j && motLan(S, 'tre' + j.id)) noi(S, 'Quản lý', `Lệnh ${j.id} của ${tenK(S, j.khach)} dự tính trễ ${phut(dt.xong[j.id] - j.han)}.`, 'canh', { chu: 'Cho làm trước', viec: 'xepLai', d: { id: j.id, vt: 0 } }); }
     const h = ngay(S.t); for (const k in S.daNoi) if (S.daNoi[k] < h) delete S.daNoi[k];
   }
   const giaBT = k => Math.max(.5, Math.round(MAY[k].gia / 10) / 10);
@@ -512,11 +528,11 @@ const XUONG = (() => {
       chon: [['Hai tổ đếm lại', 'Lệnh chờ thêm 10 phút'], ['Làm bù phần thiếu', 'Lệnh chờ 25 phút, mất 0,3 triệu'], ['Giao thiếu, giảm giá', 'Không chờ, tiền đơn giảm 5%']] },
     giay: { ten: 'Xe giấy về muộn', vai: 'kho', md: 1, chu: () => 'Nhà cung cấp gọi: xe chở giấy hỏng dọc đường, chậm thêm 90 phút.',
       chon: [['Chờ xe cũ', 'Không tốn thêm, chậm 90 phút'], ['Mua gấp nơi khác', 'Mất thêm 2,5 triệu, 20 phút có giấy']] },
-    gap: { ten: 'Đơn gấp chen ngang', vai: 'ql', md: 1, chu: (S, x) => `${x.d.khach} cần ${so(x.d.q)} ${HANG[x.d.h].dv} ${HANG[x.d.h].ten.toLowerCase()}, trả ${tien(x.d.gia)}, hạn ${gio(x.d.han)}.`,
+    gap: { ten: 'Đơn gấp chen ngang', vai: 'ql', md: 1, chu: (S, x) => `${tenK(S, x.d.khach)} cần ${so(x.d.q)} ${HANG[x.d.h].dv} ${HANG[x.d.h].ten.toLowerCase()}, trả ${tien(x.d.gia)}, hạn ${gio(x.d.han)}.`,
       chon: [['Nhận, chen lên đầu', 'Các đơn khác lùi lại'], ['Nhận, xếp theo hạn', 'Có thể không kịp nếu máy đang kẹt'], ['Từ chối', 'Uy tín giảm 1']] },
-    doi: { ten: 'Khách đổi ý', vai: 'ql', md: 1, chu: (S, x) => `${x.khach} muốn sửa hình trên lệnh ${x.so}, trong khi kẽm đã ra xong.`,
+    doi: { ten: 'Khách đổi ý', vai: 'ql', md: 1, chu: (S, x) => `${tenK(S, x.khach)} muốn sửa hình trên lệnh ${x.so}, trong khi kẽm đã ra xong.`,
       chon: [['Sửa và ra kẽm lại', 'Lệnh quay về khâu ra kẽm, thu thêm 10%'], ['Thuyết phục giữ mẫu cũ', 'Chạy tiếp, uy tín giảm 2']] },
-    anh: { ten: 'Hình chưa rõ bản quyền', vai: 'ql', md: 0, chu: (S, x) => `Tổ chế bản báo: file lệnh ${x.so} của ${x.khach} có hình nhân vật hoạt hình, khách chưa đưa giấy cho phép dùng.`,
+    anh: { ten: 'Hình chưa rõ bản quyền', vai: 'ql', md: 0, chu: (S, x) => `Tổ chế bản báo: file lệnh ${x.so} của ${tenK(S, x.khach)} có hình nhân vật hoạt hình, khách chưa đưa giấy cho phép dùng.`,
       chon: [['Nhờ khách đổi hình', 'Lệnh chờ 40 phút, uy tín tăng 2'], ['Tự vẽ hình mới cho khách', 'Mất 1 triệu, chờ 15 phút, uy tín tăng 3'], ['Cứ in cho kịp', 'Một nửa khả năng bị khiếu nại: mất 12 triệu, uy tín giảm 12']] },
     gia: { ten: 'Giấy sắp tăng giá', vai: 'kho', md: 1, chu: () => 'Nhà cung cấp báo giấy cuộn tăng 12% từ hôm nay, chỉ giữ giá cũ cho chuyến này.',
       chon: [['Mua trữ theo giá cũ', '1.000 kg giấy viết và 500 kg couche, 50 phút sau xe tới'], ['Mua vừa đủ dùng', 'Giữ tiền mặt, các chuyến sau đắt hơn 12%']] },
@@ -524,7 +540,7 @@ const XUONG = (() => {
       chon: [['Thay dao mới', 'Mất 1,2 triệu, dừng 15 phút'], ['Mài tạm', 'Không tốn tiền, dừng 30 phút'], ['Chạy tiếp cho hết lệnh', 'Hỏng thêm khoảng 6%']] },
     phu: { ten: 'Tổ xin bữa phụ', vai: 'to', md: 0, chu: (S, x) => `Khu ${KHU[MAY[x.k].khu]} làm dồn từ sáng, anh em xin một bữa phụ.`,
       chon: [['Duyệt bữa phụ', 'Mất 0,6 triệu, cả khu nhanh thêm 15% trong 2 giờ'], ['Hẹn cuối tháng', 'Không tốn tiền, khu chậm đi 5% trong 2 giờ']] },
-    nhan: { ten: 'Nhãn thùng in sai', vai: 'kho', md: 0, chu: (S, x) => `Thùng hàng lệnh ${x.so} của ${x.khach} dán nhãn ghi sai địa chỉ.`,
+    nhan: { ten: 'Nhãn thùng in sai', vai: 'kho', md: 0, chu: (S, x) => `Thùng hàng lệnh ${x.so} của ${tenK(S, x.khach)} dán nhãn ghi sai địa chỉ.`,
       chon: [['In nhãn mới, dán lại', 'Mất 0,2 triệu, chờ 20 phút'], ['Cứ giao đi', 'Uy tín giảm 3']] },
     dt: { ten: 'Xưởng khác giảm giá', vai: 'ql', md: 0, chu: () => 'Một xưởng gần đây vừa giảm giá. Vài khách quen gọi hỏi bạn có giảm theo không.',
       chon: [['Giữ giá, hứa đúng hạn', 'Uy tín tăng 1, đơn mới thưa đi một lúc'], ['Giảm 5% trong một ngày', 'Có ngay khách mới, đơn nhận hôm nay rẻ hơn 5%']] }
@@ -666,6 +682,11 @@ const XUONG = (() => {
     d.han = Math.ceil((gap ? S.t + Math.max(100, (kt - S.t) * .75) : kt + (kieu === 'gat' ? rd(-110, 25) : tinh === 'gap' ? rd(20, 110) : rd(50, 260))) / 15) * 15;
     return d;
   }
+  function thuNhan(S, d, dau) { // thử đưa đơn d vào lịch: giờ xong của nó, và những lệnh đang kịp sẽ thành trễ. dau: chen lên đầu
+    const a = { ...d, id: -1, i: 0, st: 'cho', tu: S.t, daGiay: {} }, ds = d.tuyen === 'nua' ? [{ ...a, tuyen: 'dc', q: chiaNua(d.q) }, { ...a, id: -2, tuyen: 'tay', q: d.q - chiaNua(d.q) }] : [a], cu = S.jobs, truoc = duTinh(S).xong;
+    let vt = dau ? 0 : cu.findIndex(x => x.han > d.han); if (vt < 0) vt = cu.length; let sau; S.jobs = [...cu.slice(0, vt), ...ds, ...cu.slice(vt)]; try { sau = duTinh(S).xong; } finally { S.jobs = cu; }
+    return { xong: Math.max(...ds.map(j => sau[j.id])), tre: cu.filter(j => !j.rieng && truoc[j.id] <= j.han && sau[j.id] > j.han) };
+  }
   const NUA = 1000, chiaNua = q => Math.round(q / 100) * 50; // đơn từ 1.000 cuốn mới chia đôi
   function soTuyen(S, d) { // giờ dự tính xong nếu chạy dây chuyền, làm tay, hoặc chia đôi
     const cu = S.jobs, vt = d.id ? cu.indexOf(d) : -1, tinh = ds => { S.jobs = vt < 0 ? cu : [...cu.slice(0, vt), ...ds, ...cu.slice(vt + 1)]; const r = duTinh(S, vt < 0 ? ds : null).xong; S.jobs = cu; return Math.max(...ds.map(j => r[j.id])); };
@@ -738,7 +759,7 @@ const XUONG = (() => {
     }
     const xe = S.xeg.filter(x => x.l !== 'thue').map(x => ({ suc: XE[x.l].suc, t: sanXe(S, x) })); // xếp xe theo thứ tự hàng ra
     for (const x of v.sort((a, b) => a.r - b.r)) {
-      const j = x.j, kien = (j.st === 'giao' && kienCon(S, j)) || kienSau(S, j, buocCua(j).length - 1), y = xe.reduce((a, b) => b.t < a.t ? b : a), d = xa(j); let t = Math.max(x.r, y.t) + phutCho(S, 'tp', 'giao', Math.min(kien, y.suc)) + 20, con = kien;
+      const j = x.j, kien = (j.st === 'giao' && kienCon(S, j)) || kienSau(S, j, buocCua(j).length - 1), y = xe.reduce((a, b) => b.t < a.t ? b : a), d = xa(S, j); let t = Math.max(x.r, y.t) + phutCho(S, 'tp', 'giao', Math.min(kien, y.suc)) + 20, con = kien;
       while (con > y.suc + .01) { con -= y.suc; t += 2 * d + 15; } xong[j.id] = t + d; y.t = Math.max(y.t, t - 20) + 2 * d * Math.min(1, con / y.suc);
     }
     return { doan, xong };
@@ -920,7 +941,7 @@ const XUONG = (() => {
       if (cho < .01 || hang.length > 3) break; const l = loCua(S, j.id), n = tron(Math.min(cho, kienCon(S, j))); let b = n;
       const c = taoChuyen(S, 'xuat', nguoiCho(S, ['goi']), l[0] ? l[0].o : 'tp', 'giao', n, { j: j.id, tp: 1 }); di = Math.max(di, c.den);
       for (const a of l) { const t = Math.min(b, a.kien); a.kien -= t; b -= t; } S.lo = S.lo.filter(a => a.j !== j.id || a.kien > .006); if (!loCua(S, j.id).length) j.st = 'xe';
-      hang.push({ j: j.id, kien: n, xa: xa(j) }); cho -= n;
+      hang.push({ j: j.id, kien: n, xa: xa(S, j) }); cho -= n;
     }
     hang.sort((a, b) => a.xa - b.xa).forEach((h, i) => { h.toi = di + h.xa + i * 10; });
     capTam(S); x.n = (x.ngay === ngay(S.t) ? x.n : 0) + 1; x.ngay = ngay(S.t); x.c = { di, hang, ve: di + 2 * hang[hang.length - 1].xa + 10 * (hang.length - 1) };
@@ -928,18 +949,20 @@ const XUONG = (() => {
   }
   function tuGiao(S) { // máy đóng vai kho: gom gần đầy xe mới đi, trừ khi gấp; hết xe mà sắp trễ thì thuê
     const ds = choXe(S); if (!ds.length || dangXep(S)) return; const r = xeSan(S), tong = ds.reduce((s, j) => s + kienCon(S, j), 0);
-    if (r.length) { if (tong >= XE[r[0].l].suc * .7 || ds.some(j => j.han - S.t - xa(j) < 90 || S.t - j.tu > 60)) giaoHang(S); return; }
-    const som = Math.min(...S.xeg.filter(x => x.l !== 'thue').map(x => sanXe(S, x))); if (S.tien > 15 && tong > .3 && ds.some(j => som + xa(j) + 15 > j.han && S.t - j.tu > 10)) giaoHang(S, { thue: 1 });
+    if (r.length) { if (tong >= XE[r[0].l].suc * .7 || ds.some(j => j.han - S.t - xa(S, j) < 90 || S.t - j.tu > 60)) giaoHang(S); return; }
+    const som = Math.min(...S.xeg.filter(x => x.l !== 'thue').map(x => sanXe(S, x))); if (S.tien > 15 && tong > .3 && ds.some(j => som + xa(S, j) + 15 > j.han && S.t - j.tu > 10)) giaoHang(S, { thue: 1 });
   }
   function giaoDu(S, j) { // khách đã nhận đủ hàng của lệnh j
     S.jobs = S.jobs.filter(x => x !== j); if (j.h === 0) { S.vg += j.q; if (!j.rieng) S.capVo += j.q; } if (!S.capLoai.includes(j.h)) S.capLoai.push(j.h);
     if (j.rieng) { S.vo.ton += j.q; noi(S, 'Kho', `${so(j.q)} cuốn vở nhà mình đã vào kho bán.`, 'tot'); return; }
-    const tre = S.t - j.han, nua = j.cap && S.jobs.some(x => x.id === j.cap), kho = j.tinh === 'kho' ? 2 : 1; let thu = j.gia; // đơn chia đôi chỉ tính là một đơn, ở nửa giao sau
-    if (tre > 0) { thu *= 1 - Math.min(.8, .08 + tre / 60 * .1); doiUy(S, -4 * kho); S.tre++; S.nay.tre++; S.th.tre++; S.lt = 0; S.kh[j.khach] = Math.max(0, than(S, j.khach) - 2); }
-    else if (!nua) { doiUy(S, 2); S.th.dung++; S.lt++; S.kh[j.khach] = Math.min(5, than(S, j.khach) + 1); }
+    const hs = hoSo(S, j.khach), tre = S.t - j.han, nua = j.cap && S.jobs.some(x => x.id === j.cap), kho = j.tinh === 'kho' ? 2 : 1; let thu = j.gia; // đơn chia đôi chỉ tính là một đơn, ở nửa giao sau
+    if (tre > 0) { thu *= 1 - Math.min(.8, .08 + tre / 60 * .1); doiUy(S, -4 * kho); S.tre++; S.nay.tre++; S.th.tre++; S.lt = 0; hs.tre++; S.kh[j.khach] = Math.max(0, than(S, j.khach) - 2); }
+    else if (!nua) { doiUy(S, 2); S.th.dung++; S.lt++; hs.dung++; S.kh[j.khach] = Math.min(5, than(S, j.khach) + 1); }
     const tra = ngau() < Math.min(.6, Math.max(0, (j.loi || 0) - .02) * 8 * (kho > 1 ? 1.5 : 1)); // hỏng nhiều thì khách soi ra lỗi
-    if (tra) { thu *= .7; doiUy(S, -3 * kho); noi(S, 'Quản lý', `${j.khach} trả lại một phần lệnh ${j.id} vì lỗi in, tiền đơn giảm 30%.`, 'canh'); }
-    if (j.tinh === 'cham') S.pt.push({ khach: j.khach, tien: thu, den: S.t + 2 * CA }); else S.tien += thu;
+    if (tra) { thu *= .7; doiUy(S, -3 * kho); noi(S, 'Quản lý', `${tenK(S, j.khach)} trả lại một phần lệnh ${j.id} vì lỗi in, tiền đơn giảm 30%.`, 'canh'); }
+    const khat = j.tinh !== 'cham' && !S.ct && !j.thi && ngau() < (100 - hs.uy) / 200; // khách uy tín thấp thỉnh thoảng khất một ngày
+    if (j.tinh === 'cham' || khat) S.pt.push({ khach: j.khach, tien: thu, den: S.t + (khat ? 1 : 2) * CA }); else S.tien += thu;
+    if (khat) { hs.uy = Math.max(30, hs.uy - 3); noi(S, 'Kế toán', `${tenK(S, j.khach)} xin khất ${tien(thu)}, ngày mai mới trả.`); } else if (j.tinh !== 'cham') hs.uy = Math.min(100, hs.uy + 1);
     S.nay.thu += thu; S.th.thu += thu; if (!nua || tre > 0) { S.xong++; S.nay.xong++; S.capXong++; }
     if (j.thi && S.thi) { S.thi.xong++; if (tre > 0) S.thi.tre++; }
     nghe('giaoxong', { j, thu, tre, tra }); chamThi(S);
@@ -988,12 +1011,12 @@ const XUONG = (() => {
 
     // Đơn mới
     if (S.t >= S.hen) {
-      if (S.moi.length < 3) { S.moi.push(voiHat(S, () => taoDon(S, chonHang(S)))); nghe('donmoi', {}); }
+      if (S.moi.length < 3) { S.moi.push(voiHat(S, () => taoDon(S, chonHang(S)))); nghe('donmoi', { d: S.moi[S.moi.length - 1] }); }
       S.hen = S.t + voiHat(S, () => rd(38, 75)) * (S.jobs.length > 8 ? 1.7 : 1) * (1.6 - S.uy / 125) * nac(S).cau / (bang(S, 3) ? mua(S)[0] : 1);
     }
     for (const d of S.moi) { const con = HANDON - (S.t - d.luc); if (con <= 0) nghe('donmat', { d }); else if (con < 40 && !d.nhac) { d.nhac = 1; nghe('dongap', { d, con }); } }
     S.moi = S.moi.filter(d => S.t - d.luc < HANDON);
-    for (const p of S.pt) if (S.t >= p.den) { S.tien += p.tien; noi(S, 'Kế toán', `${p.khach} đã trả ${tien(p.tien)} tiền hàng.`, 'tot'); } S.pt = S.pt.filter(p => S.t < p.den);
+    for (const p of S.pt) if (S.t >= p.den) { S.tien += p.tien; noi(S, 'Kế toán', `${tenK(S, p.khach)} đã trả ${tien(p.tien)} tiền hàng.`, 'tot'); } S.pt = S.pt.filter(p => S.t < p.den);
     chamThi(S); if (S.ct && !S.ct.xong && S.t >= S.ct.het) { S.ct.xong = 1; nghe('hetthi', {}); }
     if (S.mocCu) { delete S.mocCu; xetMoc(S, true); }
     if (S.vai !== 'ql') { const d = S.moi.find(d => S.t - d.luc > 4); if (d) { S.moi = S.moi.filter(x => x !== d); if (S.jobs.length < 11 && d.kieu !== 'ep') { d.tuyen = goiY(S, d); if (soTuyen(S, d)[d.tuyen] <= d.han) themJob(S, d); } } }
@@ -1051,7 +1074,9 @@ const XUONG = (() => {
     vai: (S, d) => { S.vai = d.vai; for (const p of S.pn) p.cuaToi = kyBoiToi(S, p); for (const x of S.sc) x.cuaToi = nguoiXuLy(S, x); S.moi.forEach(m => { if (S.t - m.luc > 100) m.luc = S.t - 100; }); },
     khu: (S, d) => { S.khu = d.khu; for (const p of S.pn) p.cuaToi = kyBoiToi(S, p); for (const x of S.sc) x.cuaToi = nguoiXuLy(S, x); },
     chonMay: (S, d) => { S.my = d.k; for (const x of S.sc) x.cuaToi = nguoiXuLy(S, x); },
-    nhanDon: (S, d) => { const x = S.moi[d.i]; if (x) { S.moi.splice(d.i, 1); themJob(S, x); } },
+    nhanDon: (S, d) => { const x = S.moi[d.i]; if (!x) return false; S.moi.splice(d.i, 1); themJob(S, x, d.dau); return true; },
+    suaKhach, khachGoc: S => { if (S.ct) return false; S.tk = {}; S.xk = {}; return true; },
+    giaoCho: (S, d) => { if (S.vc || !(d.ai === 'ql' || d.ai === 'ranh' || (MAY[d.ai] && coMay(S, d.ai)))) return false; S.aicho = d.ai; return true; },
     chonTuyen: (S, d) => { const x = S.moi[d.i]; if (!x || x.h || !['dc', 'tay', 'nua'].includes(d.t) || (d.t === 'nua' && x.q < NUA)) return false; x.tuyen = d.t; return true; },
     doiTuyen: (S, d) => { const j = job(S, d.id); if (!j || !duocDoi(j)) return false; if (d.t === 'nua') { if (j.q < NUA || j.cap || j.dang || j.thi || j.rieng) return false; chiaDoi(S, j); } else j.tuyen = d.t === 'tay' ? 'tay' : 'dc'; return true; },
     boDon: (S, d) => { S.moi.splice(d.i, 1); },
@@ -1114,7 +1139,8 @@ const XUONG = (() => {
   const lam = (S, viec, d = {}) => { bayGio = S.t; return VIEC[viec](S, d); };
 
   const oXem = (S, e) => ({ loai: loaiO(S, e), day: dayO(S)[e] || 0, lo: S.lo.filter(l => l.o === e).map(l => ({ ...l, kien: kienLo(S, l) })) });
-  return { DK, HIEU, bacHieu, slGiay, giayCua, BASE, GIAVC, MAXVC, NGAYTHI, moiThi, phanDiem, tinhDiem, CAP, nac, bang, CAPHANG, THI, dkThi, duocThi, tongSao, TINH, than, TT, GIAVO, GIAMAU, cauVo, tienGiay, canG, treSoThuc, soSanh, HANDON, GIASAN, thuong, buocCua, soMuon, soTuyen, goiY, duocDoi, NUA, xa, XE, CHUYEN, THUE, MAXXE, kienCon, conChuyen, xeSan, dangXep, heSo, dangLap, giaTang, GIAO, ranhViec, maXuong, docXuong, SOGOC, oXem, oNhom, dayO, sucChua, choMay, loaiO, luoi, coMon, CO, thuCo, duong, ron, sanSang, giayVe, tongNguoi, kienLo, phan, kgKien, xeRanh, GIAKE, GIAXN, NV, thang, mua, nghen, soHai, giaBT, giaGiay, dsCo, monCo, loai, NT, o, vung, thuDat, hopLe, quang, duongDi, maMB, nangCu, choXe, MON, CONG, nhuong, CA, KHU, MAY, DS, GIAY, HANG, TH, moi, tick, lam, duTinh, tinhTrang, hangCho, tongCan, giaNang, luong, job, so, tien, gio, dongHo, ngay, phut, canGiay,
+  const kienDon = (S, d) => kienSau(S, d, buocCua(d).length - 1);
+  return { KHACH, kienDon, NHOMK, tenK, xemKhach, thuNhan, aiCho, thoRanh, DK, HIEU, bacHieu, slGiay, giayCua, BASE, GIAVC, MAXVC, NGAYTHI, moiThi, phanDiem, tinhDiem, CAP, nac, bang, CAPHANG, THI, dkThi, duocThi, tongSao, TINH, than, TT, GIAVO, GIAMAU, cauVo, tienGiay, canG, treSoThuc, soSanh, HANDON, GIASAN, thuong, buocCua, soMuon, soTuyen, goiY, duocDoi, NUA, xa, XE, CHUYEN, THUE, MAXXE, kienCon, conChuyen, xeSan, dangXep, heSo, dangLap, giaTang, GIAO, ranhViec, maXuong, docXuong, SOGOC, oXem, oNhom, dayO, sucChua, choMay, loaiO, luoi, coMon, CO, thuCo, duong, ron, sanSang, giayVe, tongNguoi, kienLo, phan, kgKien, xeRanh, GIAKE, GIAXN, NV, thang, mua, nghen, soHai, giaBT, giaGiay, dsCo, monCo, loai, NT, o, vung, thuDat, hopLe, quang, duongDi, maMB, nangCu, choXe, MON, CONG, nhuong, CA, KHU, MAY, DS, GIAY, HANG, TH, moi, tick, lam, duTinh, tinhTrang, hangCho, tongCan, giaNang, luong, job, so, tien, gio, dongHo, ngay, phut, canGiay,
     set nghe(f) { nghe = f; }, dongBo: S => { bayGio = S.t; } };
 })();
 if (typeof module !== 'undefined') module.exports = XUONG;

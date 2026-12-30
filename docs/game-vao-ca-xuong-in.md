@@ -28,6 +28,13 @@
 - Bậc thương hiệu của cấp 6 ở `HIEU`.
 - Nhịp đã thử bằng máy chơi tự động, người chọn đơn cẩn thận và báo bằng chạm: cấp 1 khoảng 1 ngày trong game, cấp 2 khoảng 2, cấp 3 khoảng 9, cấp 4 khoảng 13, cấp 5 khoảng 34. Một ngày là 64 giây ở tốc độ 5x.
 
+## Khách và hộp đơn mới
+
+- Khoá của khách luôn là tên gốc trong `KHACH`. Đổi tên gốc là mất lịch sử của khách đó trong các xưởng đã lưu. Tên người chơi đặt nằm ở `S.tk`, số phút xe chạy ở `S.xk`, lịch sử và uy tín ở `S.ks`. Khi hiện tên phải gọi `tenK`.
+- Uy tín ban đầu của từng khách ở `UYKHACH`. Khả năng khất tiền một ngày là (100 − uy tín) / 200, không áp dụng trong cuộc thi và đơn bài thi.
+- Hộp đơn mới: `moDon`, `veDon`, `bamDon` (`index.html`). Tính thử ảnh hưởng tới lịch: `thuNhan` (`xuong.js`).
+- Người đi chở khi chưa có bộ phận vận chuyển: `S.aicho`, chọn trong `nguoiCho`.
+
 ## Không được đổi
 
 - Khoá lưu `vao-ca-xuong-in-5` (xưởng), `vao-ca-xuong-in-thi` (lượt thi), `vao-ca-xuong-in-cai` (cài đặt), `vcxi-ma` (mã người chơi).
