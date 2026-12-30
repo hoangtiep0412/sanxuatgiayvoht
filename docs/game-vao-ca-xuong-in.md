@@ -35,6 +35,13 @@
 - Hộp đơn mới: `moDon`, `veDon`, `bamDon` (`index.html`). Tính thử ảnh hưởng tới lịch: `thuNhan` (`xuong.js`).
 - Người đi chở khi chưa có bộ phận vận chuyển: `S.aicho`, chọn trong `nguoiCho`.
 
+## Máy mua thêm và đào tạo
+
+- Máy số 2, số 3 khai báo ở dòng ngay dưới `MAY`. Thêm máy mới phải nối vào cuối danh sách đó: tên công nhân tính theo thứ tự trong `DS`.
+- So tên loại máy thì dùng `loai(k)`, đừng so thẳng `k === 'xen'`, vì `k` có thể là `xen2`.
+- `S.biet['xen>in4']` là số người của máy Cắt xén đã biết đứng In 4 màu. `S.hoc` là những người đang học. Người đang học không bị rút đi nơi khác (`roi`).
+- Mua máy, đào tạo và điều người bằng tay đều khoá trong cuộc thi tuần, để điểm trong tuần so được với nhau.
+
 ## Không được đổi
 
 - Khoá lưu `vao-ca-xuong-in-5` (xưởng), `vao-ca-xuong-in-thi` (lượt thi), `vao-ca-xuong-in-cai` (cài đặt), `vcxi-ma` (mã người chơi).
