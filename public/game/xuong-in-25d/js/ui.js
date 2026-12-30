@@ -209,7 +209,12 @@ window.HTUI = (() => {
       const sig = `act:${a.id}:${a.name}:${a.taskText}:${a.lastSpeech}`;
       if (reason === 'tick' && sig === lastInspectorSig) return;
       lastInspectorSig = sig;
-      const roleLbl = a.role === 'manager' ? '👔 Quản lý' : (a.role === 'leader' ? '🦺 Tổ trưởng' : (a.role === 'transport' ? '🛒 Vận chuyển' : (a.role === 'customer' ? '🤝 Khách quen' : '🔧 Thợ máy')));
+      const roleLbl = a.role === 'manager' ? '👔 Quản lý'
+        : (a.role === 'designer' ? '🎨 Thiết kế'
+          : (a.role === 'accountant' ? '💰 Kế toán'
+            : (a.role === 'leader' ? '🦺 Tổ trưởng'
+              : (a.role === 'transport' ? '🛒 Vận chuyển'
+                : (a.role === 'customer' ? '🤝 Khách quen' : '🔧 Thợ máy')))));
       box.classList.remove('hidden');
       box.innerHTML = `
         ${closeHtml}
@@ -222,9 +227,11 @@ window.HTUI = (() => {
           <p>Đang làm: <b style="color:#f8fafc">${a.taskText}</b><br/>Vừa nói: <i style="color:#93c5fd">"${a.lastSpeech || '...'}"</i></p>
         </div>
         <div class="insp-actions">
-          ${a.role !== 'customer' ? `<button class="btn sm primary" data-assume-actor="${a.id}">🎯 Vào vị trí này</button>` : ''}
+          ${a.role === 'designer' ? `<button class="btn sm primary" data-jump-tab="work" data-jump-role="manager">🎨 Mở đơn &amp; Mẫu bìa</button>` : ''}
+          ${a.role === 'accountant' ? `<button class="btn sm primary" data-jump-tab="metrics">💰 Mở Sổ quỹ &amp; Công nợ</button>` : ''}
+          ${(a.role !== 'customer' && a.role !== 'designer' && a.role !== 'accountant') ? `<button class="btn sm primary" data-assume-actor="${a.id}">🎯 Vào vị trí này</button>` : ''}
           <button class="btn sm" data-follow-actor="${a.id}">🎥 Đi theo</button>
-          <button class="btn sm warn" data-command-actor="${a.id}">🚶 Điều tới máy (+20%)</button>
+          ${(a.role !== 'designer' && a.role !== 'accountant') ? `<button class="btn sm warn" data-command-actor="${a.id}">🚶 Điều tới máy (+20%)</button>` : ''}
           ${a.role === 'customer'
             ? `<button class="btn sm success" data-interact-actor="${a.id}" data-interact-type="approve_proof">✅ Duyệt mẫu (+1 UT)</button>`
             : `<button class="btn sm success" data-interact-actor="${a.id}" data-interact-type="motivate">👏 Động viên</button>`}
@@ -381,16 +388,22 @@ window.HTUI = (() => {
         return;
       }
 
-      // Văn phòng
+      // Văn phòng Kính (Thiết kế · Kế toán · Quản lý)
+      const recTotal = (state.pendingReceivables || []).reduce((a, r) => a + r.amount, 0);
       box.innerHTML = `
         ${closeHtml}
         <div class="insp-info">
-          <h3>🏢 Văn Phòng &amp; Điều Độ Xưởng</h3>
-          <p>Đang có <b>${state.incomingOrders.length} đơn khách hỏi</b>, <b>${state.activeOrders.length} lệnh đang chạy</b> và <b>${state.readyToShipOrders.length} đơn chờ xe giao</b>.</p>
+          <h3>🏢 Văn Phòng Kính (${b.w}×${b.h} ô)</h3>
+          <p>
+            🎨 <b>Thiết kế:</b> ${state.incomingOrders.length} đơn mới hỏi · ${state.activeOrders.length} lệnh đang chạy<br/>
+            💰 <b>Kế toán:</b> Quỹ <b>${E.formatMoneyShort(state.cash)}</b>${recTotal > 0 ? ` · Công nợ chờ thu ${E.formatMoneyShort(recTotal)}` : ''}<br/>
+            👔 <b>Quản lý:</b> ${state.readyToShipOrders.length} đơn sẵn sàng xuất xe
+          </p>
         </div>
         <div class="insp-actions">
-          <button class="btn sm primary" data-jump-tab="work" data-jump-role="manager">💼 Mở bàn Quản lý</button>
-          <button class="btn sm" data-jump-tab="schedule">📋 Xem Lịch đơn</button>
+          <button class="btn sm primary" data-jump-tab="work" data-jump-role="manager">💼 Bàn Quản lý &amp; Thiết kế</button>
+          <button class="btn sm success" data-jump-tab="metrics">💰 Sổ quỹ Kế toán</button>
+          <button class="btn sm" data-jump-tab="schedule">📋 Lịch đơn</button>
         </div>
       `;
     }
@@ -1376,8 +1389,28 @@ window.HTUI = (() => {
 
     // Công cụ trên Sơ đồ 2D Top-down
     document.querySelectorAll('[data-edit-tool]').forEach(btn => {
-      btn.addEventListener('click', () => window.HTCanvas.setEditTool(btn.dataset.editTool));
+      btn.addEventListener('click', () => {
+        const tool = btn.dataset.editTool;
+        window.HTCanvas.setEditTool(tool);
+        if (tool === 'gate_in') showToast('🚪 Chạm vào bất kỳ cạnh nào (Trên/Dưới/Trái/Phải) để đặt Cổng Nhập!');
+        else if (tool === 'gate_out') showToast('🚪 Chạm vào bất kỳ cạnh nào (Trên/Dưới/Trái/Phải) để đặt Cổng Xuất!');
+      });
     });
+    const doResizeSelected = (dw, dh) => {
+      const bid = window.HTCanvas.getSelectedBlockId();
+      if (!bid) { showToast('Hãy chạm chọn 1 máy/văn phòng/kệ trên sơ đồ 2D trước khi chỉnh cỡ!'); return; }
+      const res = E.resizeBlock(bid, dw, dh);
+      if (!res.ok && res.msg) showToast(res.msg);
+      else if (res.ok) {
+        const extra = (res.displaced && res.displaced.length) ? ` (đã tự dạt ${res.displaced.join(', ')})` : '';
+        showToast(`📐 Đã đổi cỡ thành ${res.w}×${res.h} ô${extra}!`);
+      }
+    };
+    $('btn-blk-w-minus').addEventListener('click', () => doResizeSelected(-1, 0));
+    $('btn-blk-w-plus').addEventListener('click', () => doResizeSelected(1, 0));
+    $('btn-blk-h-minus').addEventListener('click', () => doResizeSelected(0, -1));
+    $('btn-blk-h-plus').addEventListener('click', () => doResizeSelected(0, 1));
+
     $('btn-rotate-block').addEventListener('click', () => {
       const bid = window.HTCanvas.getSelectedBlockId();
       if (!bid) { showToast('Hãy chạm chọn 1 máy/kệ trên sơ đồ 2D trước khi xoay!'); return; }
@@ -1389,25 +1422,31 @@ window.HTUI = (() => {
       window.HTCanvas.startPlacement({ kind: 'rack', id: r.id, w: 1, h: 1, name: r.name, code: r.code });
       showToast('🟦 Chạm vào ô trống cạnh máy trên sơ đồ 2D để đặt Kệ lẻ (1tr)!');
     });
+    $('btn-shrink-cols').addEventListener('click', () => {
+      const res = E.dispatch('SHRINK_AXIS', { axis: 'cols' });
+      if (!res.ok && res.msg) showToast(res.msg);
+      else {
+        const pushed = res.pushed && res.pushed.length ? ` (đã đẩy ${res.pushed.join(', ')} vào trong)` : '';
+        showToast(`➖ Đã thu hẹp sàn còn ${res.cols}×${res.rows} ô${pushed}!`);
+      }
+    });
     $('btn-expand-cols').addEventListener('click', () => {
       const res = E.dispatch('EXPAND_AXIS', { axis: 'cols' });
       if (!res.ok && res.msg) showToast(res.msg);
-      else showToast('↔️ Đã nới rộng thêm 1 cột sàn xưởng!');
+      else showToast('➕ Đã nới rộng thêm 1 cột sàn xưởng!');
+    });
+    $('btn-shrink-rows').addEventListener('click', () => {
+      const res = E.dispatch('SHRINK_AXIS', { axis: 'rows' });
+      if (!res.ok && res.msg) showToast(res.msg);
+      else {
+        const pushed = res.pushed && res.pushed.length ? ` (đã đẩy ${res.pushed.join(', ')} vào trong)` : '';
+        showToast(`➖ Đã thu hẹp sàn còn ${res.cols}×${res.rows} ô${pushed}!`);
+      }
     });
     $('btn-expand-rows').addEventListener('click', () => {
       const res = E.dispatch('EXPAND_AXIS', { axis: 'rows' });
       if (!res.ok && res.msg) showToast(res.msg);
-      else showToast('↕️ Đã nới rộng thêm 1 hàng sàn xưởng!');
-    });
-    $('btn-move-gate-in').addEventListener('click', () => {
-      const s = E.getState();
-      const next = s.layout.gates.in.pos + 2 > s.layout.cols - 3 ? 1 : s.layout.gates.in.pos + 2;
-      E.dispatch('MOVE_GATE', { gateKey: 'in', pos: next });
-    });
-    $('btn-move-gate-out').addEventListener('click', () => {
-      const s = E.getState();
-      const next = s.layout.gates.out.pos + 2 > s.layout.rows - 3 ? 1 : s.layout.gates.out.pos + 2;
-      E.dispatch('MOVE_GATE', { gateKey: 'out', pos: next });
+      else showToast('➕ Đã nới rộng thêm 1 hàng sàn xưởng!');
     });
     $('btn-auto-layout').addEventListener('click', () => {
       E.autoArrangeLayout();

@@ -195,22 +195,70 @@ window.HTActors = (() => {
     syncActorsWithFactory(state);
   }
 
+  function getOfficeDeskPos(off, deskKey) {
+    if (!off) return { x: 1.2, y: 1.0 };
+    const cx = off.x, cy = off.y, w = Math.max(2, off.w || 3), h = Math.max(2, off.h || 2);
+    // 3 bàn nằm dọc theo bề ngang lớn hơn của Văn phòng kính
+    const horizontal = w >= h;
+    if (horizontal) {
+      const ySeat = cy + Math.min(0.75, h * 0.36);
+      const yVisit = cy + Math.min(h - 0.35, h * 0.78);
+      if (deskKey === 'design') return { x: cx + w * 0.20, y: ySeat };
+      if (deskKey === 'accounting') return { x: cx + w * 0.50, y: ySeat };
+      if (deskKey === 'manager') return { x: cx + w * 0.80, y: ySeat };
+      if (deskKey === 'visitor_design') return { x: cx + w * 0.20, y: yVisit };
+      if (deskKey === 'visitor_accounting') return { x: cx + w * 0.50, y: yVisit };
+      return { x: cx + w * 0.80, y: yVisit };
+    } else {
+      const xSeat = cx + Math.min(0.75, w * 0.36);
+      const xVisit = cx + Math.min(w - 0.35, w * 0.78);
+      if (deskKey === 'design') return { x: xSeat, y: cy + h * 0.20 };
+      if (deskKey === 'accounting') return { x: xSeat, y: cy + h * 0.50 };
+      if (deskKey === 'manager') return { x: xSeat, y: cy + h * 0.80 };
+      if (deskKey === 'visitor_design') return { x: xVisit, y: cy + h * 0.20 };
+      if (deskKey === 'visitor_accounting') return { x: xVisit, y: cy + h * 0.50 };
+      return { x: xVisit, y: cy + h * 0.80 };
+    }
+  }
+
   // Tự động bổ sung nhân vật khi xưởng lên cấp mở máy mới hoặc lập Bộ phận Vận chuyển
   function syncActorsWithFactory(state) {
     if (!state) return;
     if (!Array.isArray(state.actors)) state.actors = [];
     const blocks = window.HTEngine.getLayoutBlocks(state);
     const existingIds = new Set(state.actors.map(a => a.id));
+    const officeBlock = blocks.find(x => x.kind === 'office');
 
     const findPos = (deptId, fallbackX = 2, fallbackY = 2) => {
       const b = blocks.find(x => x.deptId === deptId);
       return b ? findStandSpotForBlock(b, state) : { x: fallbackX, y: fallbackY };
     };
 
-    // 1. Quản lý Xưởng
+    // 1. Bộ 3 nhân sự Văn phòng Kính: Thiết kế · Kế toán · Quản lý Xưởng
+    if (!existingIds.has('act_designer')) {
+      const p = getOfficeDeskPos(officeBlock, 'design');
+      const des = createActor('act_designer', 'Minh Anh · Thiết kế', 'designer', 'office', p.x, p.y, '#a855f7', '#f5f3ff');
+      des.officeDesk = 'design';
+      des.carrying = 'proof';
+      des.taskText = 'Duyệt file in, tách màu kẽm & thiết kế mẫu bìa';
+      des.lastSpeech = 'Bản thiết kế chuẩn hệ màu CMYK, sẵn sàng ra kẽm!';
+      state.actors.push(des);
+      existingIds.add('act_designer');
+    }
+    if (!existingIds.has('act_accountant')) {
+      const p = getOfficeDeskPos(officeBlock, 'accounting');
+      const acc = createActor('act_accountant', 'Thu Hà · Kế toán', 'accountant', 'office', p.x, p.y, '#10b981', '#ecfdf5');
+      acc.officeDesk = 'accounting';
+      acc.carrying = 'clipboard';
+      acc.taskText = 'Theo dõi hóa đơn, công nợ khách trả chậm & quỹ xưởng';
+      acc.lastSpeech = 'Em đang chốt phiếu xuất kho và đối chiếu công nợ hôm nay!';
+      state.actors.push(acc);
+      existingIds.add('act_accountant');
+    }
     if (!existingIds.has('act_manager')) {
-      const p = findPos('office', 1.5, 2.2);
+      const p = getOfficeDeskPos(officeBlock, 'manager');
       const mgr = createActor('act_manager', 'Quản lý Xưởng', 'manager', 'office', p.x, p.y, '#0ea5e9', '#facc15');
+      mgr.officeDesk = 'manager';
       mgr.carrying = 'clipboard';
       state.actors.push(mgr);
       existingIds.add('act_manager');
@@ -264,9 +312,9 @@ window.HTActors = (() => {
       }
     }
 
-    // 5. Khách hàng ghé xưởng xem mẫu / nhận hàng
+    // 5. Khách hàng ghé Văn phòng kính duyệt mẫu / thanh toán / xem hàng
     if (!existingIds.has('act_cust_1')) {
-      const p = findPos('office', 2.2, 2.4);
+      const p = getOfficeDeskPos(officeBlock, 'visitor_design');
       const cust = createActor('act_cust_1', 'Khách quen (Duyệt bài)', 'customer', 'office', p.x, p.y, '#6366f1', '#e2e8f0');
       cust.carrying = 'proof';
       state.actors.push(cust);
@@ -300,13 +348,18 @@ window.HTActors = (() => {
     if (!carrier) return;
 
     const useForklift = carrier.role === 'transport' && (state.forkliftCount || 0) > 0;
-    carrier.carrying = useForklift ? 'forklift' : (task.crates >= 1 ? 'box' : 'wip');
+    // Phân loại hình dạng kiện hàng thật theo khâu (cuộn giấy trắng / chồng bán thành phẩm màu / thùng carton nâu)
+    let cargoShape = 'wip';
+    if (task.fromDept === 'cut_wh' || task.fromBlockId?.startsWith('rack_p') || task.kind === 'paper') cargoShape = 'paper';
+    else if (task.toDept === 'packing' || task.fromDept === 'packing' || task.toBlockId?.startsWith('rack_f') || task.crates >= 2) cargoShape = 'box';
+    carrier.carrying = useForklift ? 'forklift' : cargoShape;
+    carrier.carryShape = cargoShape;
     carrier.activity = 'walk';
-    carrier.taskText = `Đang chở ${task.crates} kiện lệnh ${task.orderId} sang khâu tiếp`;
+    carrier.taskText = `Đang bê ${task.crates} kiện (${cargoShape === 'paper' ? 'cuộn giấy' : (cargoShape === 'box' ? 'thùng thành phẩm' : 'bán thành phẩm')}) lệnh ${task.orderId}`;
     setActorDestination(carrier, task.toX, task.toY + 0.35, state, blocks);
     if (Math.random() < 0.45 && state.showBubbles) {
       const D = window.HTData.DIALOGUES;
-      say(carrier, pick(carrier.carrying === 'box' ? D.carry_box : D.carry_wip), 3600);
+      say(carrier, pick(cargoShape === 'paper' ? D.carry_paper : (cargoShape === 'box' ? D.carry_box : D.carry_wip)), 3600);
     }
   }
 
@@ -332,7 +385,19 @@ window.HTActors = (() => {
   function triggerDialogue(a, b) {
     const D = window.HTData.DIALOGUES;
     let pool = D.idle_chat;
-    if ((a.role === 'manager' && b.role === 'customer') || (b.role === 'manager' && a.role === 'customer')) {
+    if (a.role === 'designer' || b.role === 'designer') {
+      pool = [
+        ['File in đơn này đã tách màu CMYK chuẩn rồi nhé!', 'Ok, để mình cho xuống máy ra kẽm ngay!'],
+        ['Anh xem mẫu bìa vở mới chỉnh lại nét chữ sáng hơn nè.', 'Đẹp quá, duyệt in bản mẫu luôn đi em!'],
+        ['Đơn khách gấp này đã kiểm tra tràn lề 3mm rồi nha.', 'Tuyệt vời, cho chạy máy liền cho kịp chuyến!']
+      ];
+    } else if (a.role === 'accountant' || b.role === 'accountant') {
+      pool = [
+        ['Em vừa đối chiếu xong phiếu giao, chuẩn bị xuất hóa đơn nhé!', 'Cảm ơn Thu Hà, báo khách chuyển khoản sớm giúp anh.'],
+        ['Khách trả chậm kỳ trước đã báo lịch thanh toán trong 2 ngày tới.', 'Tốt quá, quỹ xưởng sẽ thoải mái nhập thêm giấy!'],
+        ['Chi phí giấy lô này đã khớp với báo giá rồi sếp ơi.', 'Chuẩn chỉnh, cập nhật vào sổ quỹ nhé em!']
+      ];
+    } else if ((a.role === 'manager' && b.role === 'customer') || (b.role === 'manager' && a.role === 'customer')) {
       pool = D.manager_customer;
     } else if ((a.role === 'leader' && b.role === 'operator') || (b.role === 'leader' && a.role === 'operator')) {
       pool = D.leader_operator;
@@ -347,28 +412,66 @@ window.HTActors = (() => {
   }
 
   function pickNextDestination(actor, state, blocks) {
-    const gates = (state.layout && state.layout.gates) || { in: { pos: 4 }, out: { pos: 8 } };
+    const gates = (state.layout && state.layout.gates) || { in: { wall: 'top', pos: 5 }, out: { wall: 'left', pos: 8 } };
+    const gateInAnchor = window.HTEngine.getGateAnchorTile(gates.in, state.layout.cols, state.layout.rows);
+    const gateOutAnchor = window.HTEngine.getGateAnchorTile(gates.out, state.layout.cols, state.layout.rows);
+    const off = blocks.find(b => b.kind === 'office');
     const racksPaper = blocks.filter(b => b.kind === 'rack_paper');
     const racksFin = blocks.filter(b => b.kind === 'rack_finished');
     const D = window.HTData.DIALOGUES;
 
-    // 1. Khách quen
+    // 0a. Nhân sự Thiết kế trong Văn phòng kính
+    if (actor.role === 'designer') {
+      const ord = state.incomingOrders[0] || state.activeOrders[0];
+      actor.carrying = 'proof';
+      actor.activity = 'operate';
+      actor.taskText = ord
+        ? `Duyệt file in & tách màu đơn ${ord.id} (${ord.productName})`
+        : (state.ownBrand && state.ownBrand.hasDesign ? `Chăm chút mẫu bìa "${state.ownBrand.designName}"` : 'Chuẩn bị file mẫu & kẽm in cho đơn mới');
+      return getOfficeDeskPos(off, 'design');
+    }
+
+    // 0b. Nhân sự Kế toán trong Văn phòng kính
+    if (actor.role === 'accountant') {
+      const recCount = (state.pendingReceivables || []).length;
+      const doneCount = state.dailyStats ? state.dailyStats.ordersCompleted : 0;
+      actor.carrying = 'clipboard';
+      actor.activity = 'operate';
+      actor.taskText = recCount > 0
+        ? `Theo dõi ${recCount} công nợ khách trả chậm & xuất hóa đơn`
+        : (doneCount > 0 ? `Chốt doanh thu ${doneCount} đơn giao hôm nay & sổ quỹ` : 'Kiểm tra sổ quỹ, định mức giấy & bảng lương ca');
+      return getOfficeDeskPos(off, 'accounting');
+    }
+
+    // 1. Khách quen (vào thẳng Văn phòng kính gặp Thiết kế / Kế toán / Quản lý hoặc ra Cổng Xuất xem bốc hàng)
     if (actor.role === 'customer') {
-      const off = blocks.find(b => b.kind === 'office');
       const outTruck = (state.vehicles || []).find(v => v.kind === 'out');
       const latestOrder = state.incomingOrders[0] || state.activeOrders[0];
       if (latestOrder) actor.name = `${latestOrder.customerName}`;
-      if (outTruck) {
+      if (outTruck && Math.random() < 0.4) {
         actor.carrying = 'proof';
         actor.activity = 'inspect';
         actor.taskText = `Xem bốc hàng lên ${outTruck.label} tại Cổng Xuất`;
-        return { x: 0.8, y: gates.out.pos + 1.0 };
+        return { x: gateOutAnchor.gx, y: gateOutAnchor.gy };
       }
-      if (off && Math.random() < 0.72) {
-        actor.carrying = 'proof';
-        actor.activity = 'inspect';
-        actor.taskText = 'Trao đổi đơn & duyệt bản in thử tại Văn phòng';
-        return findStandSpotForBlock(off, state);
+      if (off && Math.random() < 0.8) {
+        const roll = Math.random();
+        if (roll < 0.45) {
+          actor.carrying = 'proof';
+          actor.activity = 'inspect';
+          actor.taskText = 'Vào bàn Thiết kế duyệt file màu & mẫu bìa';
+          return getOfficeDeskPos(off, 'visitor_design');
+        } else if (roll < 0.78) {
+          actor.carrying = 'clipboard';
+          actor.activity = 'inspect';
+          actor.taskText = 'Vào bàn Kế toán đối chiếu hóa đơn & thanh toán';
+          return getOfficeDeskPos(off, 'visitor_accounting');
+        } else {
+          actor.carrying = 'proof';
+          actor.activity = 'inspect';
+          actor.taskText = 'Vào bàn Quản lý chốt lịch giao hàng';
+          return getOfficeDeskPos(off, 'visitor_manager');
+        }
       }
       actor.carrying = null;
       actor.taskText = 'Tham quan dây chuyền sản xuất';
@@ -382,18 +485,20 @@ window.HTActors = (() => {
       const inTruck = (state.vehicles || []).find(v => v.kind === 'in' && v.state === 'loading');
       if (inTruck) {
         actor.carrying = useFork ? 'forklift' : 'paper';
+        actor.carryShape = 'paper';
         actor.activity = 'operate';
-        actor.taskText = 'Dỡ cuộn giấy từ Xe tải tại Cổng Nhập vào kho';
+        actor.taskText = 'Dỡ cuộn giấy trắng từ Xe tải tại Cổng Nhập vào kho';
         if (Math.random() < 0.35) say(actor, pick(D.carry_paper));
-        return { x: gates.in.pos + 1.0, y: 0.75 };
+        return { x: gateInAnchor.gx, y: gateInAnchor.gy };
       }
       const outTruck = (state.vehicles || []).find(v => v.kind === 'out' && (v.state === 'loading' || v.state === 'arriving'));
       if (outTruck) {
         actor.carrying = useFork ? 'forklift' : 'box';
+        actor.carryShape = 'box';
         actor.activity = 'operate';
-        actor.taskText = 'Đẩy thùng carton vàng ra Cổng Xuất bốc lên xe';
+        actor.taskText = 'Bê thùng carton thành phẩm ra Cổng Xuất bốc lên xe';
         if (Math.random() < 0.35) say(actor, pick(D.carry_box));
-        return { x: 0.75, y: gates.out.pos + 1.0 };
+        return { x: gateOutAnchor.gx, y: gateOutAnchor.gy };
       }
       const target = pick([...racksPaper, ...racksFin, ...blocks.filter(b => b.machine && b.machine.status === 'running')]);
       actor.carrying = useFork ? 'forklift' : null;
@@ -402,7 +507,7 @@ window.HTActors = (() => {
       return target ? findStandSpotForBlock(target, state) : { x: 3, y: 3 };
     }
 
-    // 3. Quản lý Xưởng
+    // 3. Quản lý Xưởng (luân phiên ngồi bàn điều độ trong Văn phòng kính và đi tuần xử lý máy nghẽn)
     if (actor.role === 'manager') {
       actor.carrying = 'clipboard';
       const urgent = blocks.find(b => b.machine && (b.machine.status === 'broken' || b.machine.status === 'waiting_report' || b.machine.status === 'blocked_out'));
@@ -411,14 +516,19 @@ window.HTActors = (() => {
         actor.taskText = `Kiểm tra tháo gỡ điểm nghẽn tại ${urgent.code}`;
         return findStandSpotForBlock(urgent, state);
       }
+      if (off && Math.random() < 0.45) {
+        actor.activity = 'operate';
+        actor.taskText = 'Ngồi bàn điều độ trong Văn phòng kính sắp lịch đơn';
+        return getOfficeDeskPos(off, 'manager');
+      }
       const running = blocks.filter(b => b.machine && b.machine.status === 'running');
       const target = (running.length && Math.random() < 0.65) ? pick(running) : pick(blocks);
       actor.activity = 'inspect';
-      actor.taskText = target ? `Đi tuần giám sát ${target.code}` : 'Điều phối lịch tại Văn phòng';
-      return target ? findStandSpotForBlock(target, state) : { x: 1.5, y: 2.2 };
+      actor.taskText = target ? `Đi tuần giám sát ${target.code}` : 'Điều phối lịch tại Văn phòng kính';
+      return target ? findStandSpotForBlock(target, state) : getOfficeDeskPos(off, 'manager');
     }
 
-    // 4. Tổ trưởng
+    // 4. Tổ trưởng (thỉnh thoảng vào Văn phòng kính trao đổi với Thiết kế / Kế toán / Quản lý)
     if (actor.role === 'leader') {
       const ownBlocks = blocks.filter(b => b.deptId === actor.deptId);
       const alertB = ownBlocks.find(b => b.machine && (b.machine.status === 'broken' || b.machine.status === 'waiting_report'));
@@ -427,6 +537,15 @@ window.HTActors = (() => {
         actor.activity = alertB.machine.status === 'broken' ? 'repair' : 'inspect';
         actor.taskText = `Xử lý tại ${alertB.code}`;
         return findStandSpotForBlock(alertB, state);
+      }
+      if (off && Math.random() < 0.24) {
+        const desk = actor.deptId === 'press' ? 'visitor_design' : (actor.deptId === 'packing' ? 'visitor_accounting' : 'visitor_manager');
+        actor.carrying = desk === 'visitor_design' ? 'proof' : 'clipboard';
+        actor.activity = 'inspect';
+        actor.taskText = desk === 'visitor_design'
+          ? 'Vào Văn phòng kính trao đổi file in với Thiết kế'
+          : (desk === 'visitor_accounting' ? 'Vào Văn phòng kính gửi phiếu giao cho Kế toán' : 'Vào Văn phòng kính báo tiến độ cho Quản lý');
+        return getOfficeDeskPos(off, desk);
       }
       actor.carrying = 'clipboard';
       const b = ownBlocks.length ? pick(ownBlocks) : pick(blocks);
@@ -469,19 +588,20 @@ window.HTActors = (() => {
         return findStandSpotForBlock(myBlock, state);
       }
       if (m.status === 'running') {
-        if (Math.random() < 0.8) {
+        if (Math.random() < 0.78) {
           actor.carrying = null;
           actor.activity = 'operate';
           actor.taskText = `Đứng chạy ${m.code} · Lệnh ${m.currentOrderId || ''} (${m.stagePct || 0}%)`;
           if (Math.random() < 0.22 && state.showBubbles) say(actor, pick(D.running));
           return findStandSpotForBlock(myBlock, state);
         }
-        // Thỉnh thoảng ghé kệ giấy gần đó lấy vật tư phụ
+        // Thỉnh thoảng ghé kệ giấy lấy cuộn giấy
         if (racksPaper.length) {
           const rp = pick(racksPaper);
           actor.carrying = 'paper';
+          actor.carryShape = 'paper';
           actor.activity = 'walk';
-          actor.taskText = `Sang ${rp.code} lấy giấy cấp cho ${m.code}`;
+          actor.taskText = `Sang ${rp.code} bê cuộn giấy cấp cho ${m.code}`;
           return findStandSpotForBlock(rp, state);
         }
       }
@@ -499,6 +619,7 @@ window.HTActors = (() => {
     if (!Array.isArray(state.actors) || state.actors.length === 0) initActors(state);
 
     const blocks = window.HTEngine.getLayoutBlocks(state);
+    const officeBlock = blocks.find(b => b.kind === 'office');
     const walkSet = new Set((state.layout && state.layout.walkways) || []);
     const now = Date.now();
     // Hàng tràn lối đi làm mọi người bước chậm lại rõ rệt!
@@ -512,6 +633,14 @@ window.HTActors = (() => {
       }
       if (a.bubble && now > a.bubble.expiresAt) a.bubble = null;
       if (a.emote && now > a.emote.expiresAt) a.emote = null;
+
+      // Thiết kế & Kế toán luôn bám đúng vị trí bàn khi Văn phòng kính bị dời hoặc đổi cỡ!
+      if ((a.role === 'designer' || a.role === 'accountant') && officeBlock) {
+        const dp = getOfficeDeskPos(officeBlock, a.officeDesk);
+        if (Math.hypot(dp.x - a.x, dp.y - a.y) > 0.35) {
+          a.tx = dp.x; a.ty = dp.y; a.path = [{ x: dp.x, y: dp.y }];
+        }
+      }
 
       let curTargetX = a.tx;
       let curTargetY = a.ty;
@@ -527,8 +656,9 @@ window.HTActors = (() => {
       if (dist > 0.08) {
         const onWalkway = walkSet.has(`${Math.floor(a.x)},${Math.floor(a.y)}`);
         const walkSpeedMult = onWalkway ? 1.35 : 0.85; // Đi trên lối đi vàng nhanh hơn hẳn!
-        const forkSpeed = a.carrying === 'forklift' ? 1.35 : 1.0;
-        const move = Math.min(dist, stepBase * ((a.speed || 0.05) / 0.05) * walkSpeedMult * forkSpeed);
+        const isHeavyCarry = (a.carrying === 'paper' || a.carrying === 'wip' || a.carrying === 'box');
+        const loadSpeed = a.carrying === 'forklift' ? 1.35 : (isHeavyCarry ? 0.80 : 1.0);
+        const move = Math.min(dist, stepBase * ((a.speed || 0.05) / 0.05) * walkSpeedMult * loadSpeed);
         a.x += (dx / dist) * move;
         a.y += (dy / dist) * move;
         if (Math.abs(dx - dy) > 0.01) a.facing = (dx - dy) >= 0 ? 1 : -1;
@@ -562,7 +692,7 @@ window.HTActors = (() => {
     // Trò chuyện tự nhiên giữa 2 người gần nhau
     chatCooldown -= minutesDelta;
     if (chatCooldown <= 0 && state.showBubbles) {
-      chatCooldown = 14 + Math.random() * 16;
+      chatCooldown = 12 + Math.random() * 14;
       const list = state.actors;
       const startIdx = Math.floor(Math.random() * list.length);
       for (let k = 0; k < list.length; k++) {
@@ -570,7 +700,7 @@ window.HTActors = (() => {
         if (list[i].bubble) continue;
         for (let j = 0; j < list.length; j++) {
           if (i === j || list[j].bubble) continue;
-          if (Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y) < 2.7) {
+          if (Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y) < 2.6) {
             triggerDialogue(list[i], list[j]);
             k = list.length;
             break;
@@ -605,7 +735,7 @@ window.HTActors = (() => {
   function assumeActorRole(state, actorId) {
     const a = (state.actors || []).find(x => x.id === actorId);
     if (!a) return { ok: false };
-    if (a.role === 'manager' || a.role === 'customer') {
+    if (a.role === 'manager' || a.role === 'customer' || a.role === 'designer' || a.role === 'accountant') {
       window.HTEngine.dispatch('SET_ROLE', { role: 'manager' });
     } else if (a.role === 'leader') {
       state.selectedDeptId = a.deptId;

@@ -88,14 +88,22 @@
       <div class="map-edit-dock hidden" id="map-edit-dock">
         <button class="btn active-tool" data-edit-tool="move">✋ Kéo máy</button>
         <button class="btn" id="btn-rotate-block">🔄 Xoay 90°</button>
-        <button class="btn" data-edit-tool="walkway">🚧 Vẽ lối đi</button>
-        <button class="btn" id="btn-buy-buffer-rack" title="Đặt Kệ lẻ bán thành phẩm cạnh máy (1tr, gỡ hoàn tiền)">🟦 +Kệ lẻ (1tr)</button>
-        <button class="btn success" id="btn-expand-cols" title="Nới sàn chiều ngang (0,25tr/ô)">↔️ +Ngang</button>
-        <button class="btn success" id="btn-expand-rows" title="Nới sàn chiều dọc (0,25tr/ô)">↕️ +Dọc</button>
-        <button class="btn secondary" id="btn-move-gate-in">🚪 Cổng Nhập</button>
-        <button class="btn secondary" id="btn-move-gate-out">🚪 Cổng Xuất</button>
-        <button class="btn secondary" id="btn-auto-layout" title="Giao lại cho xưởng tự xếp theo dây chuyền">✨ Tự xếp lại</button>
-        <button class="btn warn" id="btn-close-2d-map">✅ Xong sơ đồ</button>
+        <span class="dock-sep">Cỡ máy:</span>
+        <button class="btn secondary" id="btn-blk-w-minus" title="Thu hẹp chiều ngang máy đang chọn">↔️ -N</button>
+        <button class="btn primary" id="btn-blk-w-plus" title="Tăng chiều ngang máy đang chọn (tự dạt máy khác)">↔️ +N</button>
+        <button class="btn secondary" id="btn-blk-h-minus" title="Thu hẹp chiều dọc máy đang chọn">↕️ -D</button>
+        <button class="btn primary" id="btn-blk-h-plus" title="Tăng chiều dọc máy đang chọn (tự dạt máy khác)">↕️ +D</button>
+        <span class="dock-sep">Sàn:</span>
+        <button class="btn secondary" id="btn-shrink-cols" title="Thu nhỏ sàn chiều ngang (tự đẩy máy vào trong)">➖ Ngang</button>
+        <button class="btn success" id="btn-expand-cols" title="Nới sàn chiều ngang (0,25tr/ô)">➕ Ngang</button>
+        <button class="btn secondary" id="btn-shrink-rows" title="Thu nhỏ sàn chiều dọc (tự đẩy máy vào trong)">➖ Dọc</button>
+        <button class="btn success" id="btn-expand-rows" title="Nới sàn chiều dọc (0,25tr/ô)">➕ Dọc</button>
+        <button class="btn" data-edit-tool="walkway">🚧 Lối đi</button>
+        <button class="btn" id="btn-buy-buffer-rack" title="Đặt Kệ lẻ bán thành phẩm cạnh máy (1tr, gỡ hoàn tiền)">🟦 +Kệ lẻ</button>
+        <button class="btn secondary" data-edit-tool="gate_in" id="btn-move-gate-in" title="Chạm vào 1 trong 4 cạnh sàn để đặt Cổng Nhập">🚪 Cổng Nhập</button>
+        <button class="btn secondary" data-edit-tool="gate_out" id="btn-move-gate-out" title="Chạm vào 1 trong 4 cạnh sàn để đặt Cổng Xuất">🚪 Cổng Xuất</button>
+        <button class="btn secondary" id="btn-auto-layout" title="Giao lại cho xưởng tự xếp theo dây chuyền">✨ Tự xếp</button>
+        <button class="btn warn" id="btn-close-2d-map">✅ Xong</button>
       </div>
 
       <!-- THẺ NỔI CHI TIẾT KHI CHẠM NGƯỜI / KIỆN HÀNG / MÁY / CỔNG / XE TRÊN XƯỞNG -->

@@ -600,7 +600,7 @@ window.HTData = (() => {
   };
 
   const BASE_BLOCKS = [
-    { id: 'block_office', code: 'VĂN-PHÒNG', name: 'Văn Phòng & Điều Độ', kind: 'office', deptId: 'office', gridW: 2, gridH: 2, defX: 0, defY: 0, height3d: 30 }
+    { id: 'block_office', code: 'VĂN-PHÒNG', name: 'Văn Phòng Kính (Thiết kế · Kế toán · Quản lý)', kind: 'office', deptId: 'office', gridW: 3, gridH: 2, defX: 0, defY: 0, height3d: 32 }
   ];
 
   // 11. 13 TÌNH HUỐNG BẤT NGỜ THEO VAI CHƠI (Thuộc vai người chơi -> mở popup; vai khác -> sau 6 phút AI tự xử lý!)

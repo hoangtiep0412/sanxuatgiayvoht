@@ -277,13 +277,23 @@ window.HTCanvas = (() => {
     emitMode();
   }
 
-  function getVehicleGridRect(v, idx, gates) {
-    if (v.kind === 'in') {
-      const distOut = v.state === 'queued' ? 3.5 + idx * 1.1 : (3.4 * (1 - v.progress) + 0.15);
-      return { vx: gates.in.pos + 0.28, vy: -distOut - 1.75, w: 1.44, h: 1.85 };
-    }
+  function getVehicleGridRect(v, idx, gates, cols = 14, rows = 12) {
+    const g = (v.kind === 'in' ? gates.in : gates.out) || { wall: v.kind === 'in' ? 'top' : 'left', pos: 4 };
+    const wall = ['top', 'bottom', 'left', 'right'].includes(g.wall) ? g.wall : (v.kind === 'in' ? 'top' : 'left');
     const distOut = v.state === 'queued' ? 3.5 + idx * 1.1 : (3.4 * (1 - v.progress) + 0.15);
-    return { vx: -distOut - 1.85, vy: gates.out.pos + 0.28, w: 1.85, h: 1.44 };
+    if (wall === 'top') return { vx: g.pos + 0.28, vy: -distOut - 1.85, w: 1.44, h: 1.85, wall };
+    if (wall === 'bottom') return { vx: g.pos + 0.28, vy: rows + distOut, w: 1.44, h: 1.85, wall };
+    if (wall === 'right') return { vx: cols + distOut, vy: g.pos + 0.28, w: 1.85, h: 1.44, wall };
+    return { vx: -distOut - 1.85, vy: g.pos + 0.28, w: 1.85, h: 1.44, wall: 'left' };
+  }
+
+  function getGateIsoCenter(g, cols, rows, z = 18) {
+    const wall = (g && g.wall) || 'top';
+    const pos = (g && g.pos) || 0;
+    if (wall === 'top') return isoToScreen(pos + 1, 0, z);
+    if (wall === 'bottom') return isoToScreen(pos + 1, rows, z);
+    if (wall === 'right') return isoToScreen(cols, pos + 1, z);
+    return isoToScreen(0, pos + 1, z);
   }
 
   // ===== HIT-TESTING CHO 2.5D & SƠ ĐỒ 2D TOP-DOWN =====
@@ -317,10 +327,11 @@ window.HTCanvas = (() => {
     const state = window.HTEngine.getState();
     if (!state || !state.layout || !state.layout.gates) return null;
     const gates = state.layout.gates;
+    const cols = state.layout.cols, rows = state.layout.rows;
     const hitR = Math.max(24, 28 * cam.zoom);
-    const pIn = isoToScreen(gates.in.pos + 1, 0, 18);
+    const pIn = getGateIsoCenter(gates.in, cols, rows, 18);
     if (Math.hypot(sx - pIn.x, sy - pIn.y) <= hitR) return 'in';
-    const pOut = isoToScreen(0, gates.out.pos + 1, 18);
+    const pOut = getGateIsoCenter(gates.out, cols, rows, 18);
     if (Math.hypot(sx - pOut.x, sy - pOut.y) <= hitR) return 'out';
     return null;
   }
@@ -328,11 +339,11 @@ window.HTCanvas = (() => {
   function hitTestVehicle(sx, sy) {
     const state = window.HTEngine.getState();
     if (!state || !state.vehicles || !state.vehicles.length) return null;
-    const gates = (state.layout && state.layout.gates) || { in: { pos: 4 }, out: { pos: 8 } };
+    const gates = (state.layout && state.layout.gates) || { in: { wall: 'top', pos: 4 }, out: { wall: 'left', pos: 8 } };
     const hitR = Math.max(24, 28 * cam.zoom);
     for (let i = 0; i < state.vehicles.length; i++) {
       const v = state.vehicles[i];
-      const r = getVehicleGridRect(v, i, gates);
+      const r = getVehicleGridRect(v, i, gates, state.layout.cols, state.layout.rows);
       const p = isoToScreen(r.vx + r.w / 2, r.vy + r.h / 2, 10);
       if (Math.hypot(sx - p.x, sy - p.y) <= hitR) return v;
     }
@@ -469,6 +480,38 @@ window.HTCanvas = (() => {
     }
   }
 
+  function hitTestGate2D(sx, sy, state) {
+    const m = computeTopDownMetrics(state);
+    const { cell, ox, oy } = m;
+    const cols = state.layout.cols, rows = state.layout.rows;
+    const gates = state.layout.gates || { in: { wall: 'top', pos: 4 }, out: { wall: 'left', pos: 6 } };
+    const check = (key, g) => {
+      const wall = g.wall || (key === 'in' ? 'top' : 'left');
+      let rx = 0, ry = 0, rw = 0, rh = 0;
+      if (wall === 'top') { rx = ox + g.pos * cell; ry = oy - 16; rw = cell * 2; rh = 20; }
+      else if (wall === 'bottom') { rx = ox + g.pos * cell; ry = oy + rows * cell - 4; rw = cell * 2; rh = 20; }
+      else if (wall === 'right') { rx = ox + cols * cell - 4; ry = oy + g.pos * cell; rw = 20; rh = cell * 2; }
+      else { rx = ox - 16; ry = oy + g.pos * cell; rw = 20; rh = cell * 2; }
+      return sx >= rx - 6 && sx <= rx + rw + 6 && sy >= ry - 6 && sy <= ry + rh + 6;
+    };
+    if (check('in', gates.in)) return 'in';
+    if (check('out', gates.out)) return 'out';
+    return null;
+  }
+
+  function detectClosestWall2D(tile, cols, rows) {
+    const fx = tile.fx, fy = tile.fy;
+    const dTop = Math.abs(fy);
+    const dBot = Math.abs(rows - fy);
+    const dLeft = Math.abs(fx);
+    const dRight = Math.abs(cols - fx);
+    const minD = Math.min(dTop, dBot, dLeft, dRight);
+    if (minD === dTop) return { wall: 'top', pos: Math.max(0, Math.min(cols - 2, Math.floor(fx - 0.5))) };
+    if (minD === dBot) return { wall: 'bottom', pos: Math.max(0, Math.min(cols - 2, Math.floor(fx - 0.5))) };
+    if (minD === dRight) return { wall: 'right', pos: Math.max(0, Math.min(rows - 2, Math.floor(fy - 0.5))) };
+    return { wall: 'left', pos: Math.max(0, Math.min(rows - 2, Math.floor(fy - 0.5))) };
+  }
+
   function handlePrimaryDown(p) {
     const state = window.HTEngine.getState();
     if (!state) return;
@@ -485,6 +528,15 @@ window.HTCanvas = (() => {
       return;
     }
 
+    // Trong Sơ đồ 2D: chạm thẳng vào 1 trong 2 Cổng -> chọn ngay công cụ dời cổng đó!
+    if (editMode && (editTool === 'gate_in' || editTool === 'gate_out')) {
+      const gKey = editTool === 'gate_in' ? 'in' : 'out';
+      const target = detectClosestWall2D(tile, state.layout.cols, state.layout.rows);
+      const res = window.HTEngine.dispatch('MOVE_GATE', { gateKey: gKey, wall: target.wall, pos: target.pos });
+      if (!res.ok && res.msg && window.HTUI && window.HTUI.showToast) window.HTUI.showToast(res.msg);
+      return;
+    }
+
     if (editMode && editTool === 'walkway') {
       if (tile.x >= 0 && tile.y >= 0 && tile.x < state.layout.cols && tile.y < state.layout.rows) {
         paintWalkwayVal = !(state.layout.walkways || []).includes(`${tile.x},${tile.y}`);
@@ -495,6 +547,17 @@ window.HTCanvas = (() => {
     }
 
     if (editMode && editTool === 'move') {
+      const hitG2 = hitTestGate2D(p.x, p.y, state);
+      if (hitG2) {
+        editTool = hitG2 === 'in' ? 'gate_in' : 'gate_out';
+        emitMode();
+        if (window.HTUI && window.HTUI.showToast) {
+          window.HTUI.showToast(hitG2 === 'in'
+            ? '🚪 Đang chọn Cổng Nhập: chạm vào bất kỳ cạnh nào trong 4 cạnh sàn để đặt!'
+            : '🚪 Đang chọn Cổng Xuất: chạm vào bất kỳ cạnh nào trong 4 cạnh sàn để đặt!');
+        }
+        return;
+      }
       const hitB = hitTestBlock(p.x, p.y);
       if (hitB) {
         clearSelectionFlags();
@@ -774,22 +837,45 @@ window.HTCanvas = (() => {
       }
     });
 
-    // Vẽ Cổng Nhập (tường trên) & Cổng Xuất (tường trái)
-    ctx.fillStyle = '#7c3aed';
-    ctx.fillRect(ox + gates.in.pos * cell, oy - 12, cell * 2, 12);
-    ctx.fillStyle = '#e9d5ff';
-    ctx.font = '800 10px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('⬇ CỔNG NHẬP', ox + (gates.in.pos + 1) * cell, oy - 3);
-
-    ctx.fillStyle = '#0d9488';
-    ctx.fillRect(ox - 14, oy + gates.out.pos * cell, 14, cell * 2);
-    ctx.save();
-    ctx.translate(ox - 4, oy + (gates.out.pos + 1) * cell);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#99f6e4';
-    ctx.fillText('⬆ CỔNG XUẤT', 0, 0);
-    ctx.restore();
+    // Vẽ Cổng Nhập & Cổng Xuất trên bất kỳ cạnh nào trong 4 cạnh (Trên / Dưới / Trái / Phải)
+    const drawGate2D = (g, label, bgCol, textCol, isAct) => {
+      const wall = (g && g.wall) || 'top';
+      const pos = (g && g.pos) || 0;
+      ctx.save();
+      ctx.fillStyle = bgCol;
+      ctx.strokeStyle = isAct ? '#ffffff' : 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = isAct ? 2 : 1;
+      ctx.font = '800 9.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      if (wall === 'top') {
+        ctx.fillRect(ox + pos * cell, oy - 13, cell * 2, 13);
+        ctx.strokeRect(ox + pos * cell, oy - 13, cell * 2, 13);
+        ctx.fillStyle = textCol;
+        ctx.fillText(label, ox + (pos + 1) * cell, oy - 3);
+      } else if (wall === 'bottom') {
+        ctx.fillRect(ox + pos * cell, oy + rows * cell, cell * 2, 13);
+        ctx.strokeRect(ox + pos * cell, oy + rows * cell, cell * 2, 13);
+        ctx.fillStyle = textCol;
+        ctx.fillText(label, ox + (pos + 1) * cell, oy + rows * cell + 10);
+      } else if (wall === 'right') {
+        ctx.fillRect(ox + cols * cell, oy + pos * cell, 14, cell * 2);
+        ctx.strokeRect(ox + cols * cell, oy + pos * cell, 14, cell * 2);
+        ctx.translate(ox + cols * cell + 10, oy + (pos + 1) * cell);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = textCol;
+        ctx.fillText(label, 0, 0);
+      } else {
+        ctx.fillRect(ox - 14, oy + pos * cell, 14, cell * 2);
+        ctx.strokeRect(ox - 14, oy + pos * cell, 14, cell * 2);
+        ctx.translate(ox - 4, oy + (pos + 1) * cell);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = textCol;
+        ctx.fillText(label, 0, 0);
+      }
+      ctx.restore();
+    };
+    drawGate2D(gates.in, '⬇ NHẬP', '#d97706', '#fef3c7', editTool === 'gate_in');
+    drawGate2D(gates.out, '⬆ XUẤT', '#0d9488', '#ccfbf1', editTool === 'gate_out');
 
     // Vẽ các khối máy, văn phòng & kệ kho (viền cam = giấy, xanh lá = TP, xanh dương = kệ lẻ)
     const blocks = window.HTEngine.getLayoutBlocks(state);
@@ -947,15 +1033,16 @@ window.HTCanvas = (() => {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
 
-  function drawVehicle25D(v, idx, gates) {
-    const { vx, vy, w, h } = getVehicleGridRect(v, idx, gates);
+  function drawVehicle25D(v, idx, gates, cols, rows) {
+    const { vx, vy, w, h, wall } = getVehicleGridRect(v, idx, gates, cols, rows);
     const isSel = selectedVehicleId === v.id;
     const isMoving = v.state === 'arriving' || v.state === 'leaving';
     const bounce = isMoving ? Math.abs(Math.sin(animTime * 14 + idx)) * 1.1 : 0;
+    const isVert = (wall === 'top' || wall === 'bottom');
 
     drawIsoFootprint(vx + 0.1, vy + 0.1, w, h, 'rgba(0,0,0,0.45)', isSel ? '#38bdf8' : null);
 
-    const wheelOffsets = v.kind === 'in'
+    const wheelOffsets = isVert
       ? [[0.2, 0.35], [0.2, h - 0.35], [w - 0.2, 0.35], [w - 0.2, h - 0.35]]
       : [[0.35, 0.2], [w - 0.35, 0.2], [0.35, h - 0.2], [w - 0.35, h - 0.2]];
     ctx.fillStyle = '#090e1a';
@@ -964,29 +1051,53 @@ window.HTCanvas = (() => {
       ctx.beginPath(); ctx.ellipse(wp.x, wp.y, 4 * cam.zoom, 2.5 * cam.zoom, 0, 0, Math.PI * 2); ctx.fill();
     });
 
-    if (v.kind === 'in') {
-      drawIsoBox(vx, vy + 0.55, w, h - 0.55, 3 + bounce, 6, '#d97706', '#b45309', '#78350f', '#fde68a');
-      const rolls = Math.min(3, Math.max(0, v.loadedOnTruck !== undefined ? v.loadedOnTruck : 2));
-      for (let r = 0; r < rolls; r++) {
-        drawPaperRoll25D(vx + 0.35 + (r % 2) * 0.72, vy + 0.85 + Math.floor(r / 2) * 0.55, 9 + bounce, 0.65, '#ffffff', '#cbd5e1', false, 8);
+    const isIn = v.kind === 'in';
+    const bedCol = isIn ? ['#d97706', '#b45309', '#78350f', '#fde68a'] : ['#0f766e', '#115e59', '#042f2e', '#5eead4'];
+    const cabCol = isIn ? ['#e2e8f0', '#94a3b8', '#475569', '#f8fafc'] : ['#5eead4', '#14b8a6', '#0f766e', '#ccfbf1'];
+
+    if (isVert) {
+      const cabAtTop = (wall === 'top');
+      const bedY = cabAtTop ? vy + 0.58 : vy;
+      const cabY = cabAtTop ? vy : vy + h - 0.62;
+      drawIsoBox(vx, bedY, w, h - 0.58, 3 + bounce, 6, bedCol[0], bedCol[1], bedCol[2], bedCol[3]);
+      if (isIn) {
+        const rolls = Math.min(3, Math.max(0, v.loadedOnTruck !== undefined ? v.loadedOnTruck : 2));
+        for (let r = 0; r < rolls; r++) {
+          drawPaperRoll25D(vx + 0.35 + (r % 2) * 0.72, bedY + 0.32 + Math.floor(r / 2) * 0.52, 9 + bounce, 0.65, '#ffffff', '#cbd5e1', false, 8);
+        }
+      } else {
+        const crates = Math.min(4, Math.max(0, v.loadedOnTruck !== undefined ? v.loadedOnTruck : 2));
+        for (let c = 0; c < crates; c++) {
+          drawCrate25D(vx + 0.14 + (c % 2) * 0.58, bedY + 0.12 + Math.floor(c / 2) * 0.52, 0.48, 0.48, 9 + bounce, 6.5);
+        }
       }
-      drawIsoBox(vx + 0.08, vy, w - 0.16, 0.62, 3 + bounce, 15, '#e2e8f0', '#94a3b8', '#475569', '#f8fafc');
-      drawIsoBox(vx + 0.18, vy + 0.05, w - 0.36, 0.25, 11 + bounce, 5, '#38bdf8', '#0284c7', '#0369a1');
+      drawIsoBox(vx + 0.08, cabY, w - 0.16, 0.62, 3 + bounce, 15, cabCol[0], cabCol[1], cabCol[2], cabCol[3]);
+      drawIsoBox(vx + 0.18, cabY + (cabAtTop ? 0.05 : 0.32), w - 0.36, 0.25, 11 + bounce, 5, '#38bdf8', '#0284c7', '#0369a1');
     } else {
-      drawIsoBox(vx + 0.6, vy, w - 0.6, h, 3 + bounce, 6, '#0f766e', '#115e59', '#042f2e', '#5eead4');
-      const crates = Math.min(4, Math.max(0, v.loadedOnTruck !== undefined ? v.loadedOnTruck : 2));
-      for (let c = 0; c < crates; c++) {
-        drawCrate25D(vx + 0.68 + (c % 2) * 0.56, vy + 0.14 + Math.floor(c / 2) * 0.58, 0.48, 0.48, 9 + bounce, 6.5);
+      const cabAtLeft = (wall === 'left');
+      const bedX = cabAtLeft ? vx + 0.6 : vx;
+      const cabX = cabAtLeft ? vx : vx + w - 0.64;
+      drawIsoBox(bedX, vy, w - 0.6, h, 3 + bounce, 6, bedCol[0], bedCol[1], bedCol[2], bedCol[3]);
+      if (isIn) {
+        const rolls = Math.min(3, Math.max(0, v.loadedOnTruck !== undefined ? v.loadedOnTruck : 2));
+        for (let r = 0; r < rolls; r++) {
+          drawPaperRoll25D(bedX + 0.34 + Math.floor(r / 2) * 0.52, vy + 0.35 + (r % 2) * 0.72, 9 + bounce, 0.65, '#ffffff', '#cbd5e1', false, 8);
+        }
+      } else {
+        const crates = Math.min(4, Math.max(0, v.loadedOnTruck !== undefined ? v.loadedOnTruck : 2));
+        for (let c = 0; c < crates; c++) {
+          drawCrate25D(bedX + 0.1 + (c % 2) * 0.54, vy + 0.14 + Math.floor(c / 2) * 0.58, 0.48, 0.48, 9 + bounce, 6.5);
+        }
       }
-      drawIsoBox(vx, vy + 0.08, 0.64, h - 0.16, 3 + bounce, 15, '#5eead4', '#14b8a6', '#0f766e', '#ccfbf1');
-      drawIsoBox(vx + 0.06, vy + 0.18, 0.25, h - 0.36, 11 + bounce, 5, '#e0f2fe', '#38bdf8', '#0284c7');
+      drawIsoBox(cabX, vy + 0.08, 0.64, h - 0.16, 3 + bounce, 15, cabCol[0], cabCol[1], cabCol[2], cabCol[3]);
+      drawIsoBox(cabX + (cabAtLeft ? 0.06 : 0.33), vy + 0.18, 0.25, h - 0.36, 11 + bounce, 5, '#e0f2fe', '#38bdf8', '#0284c7');
     }
 
     if (isMoving) {
       for (let p = 0; p < 2; p++) {
         const t = (animTime * 1.8 + p * 0.5) % 1;
-        const puffX = v.kind === 'in' ? vx + 0.2 : vx + 0.5 + t * 0.6;
-        const puffY = v.kind === 'in' ? vy + 0.3 - t * 0.6 : vy + 0.2;
+        const puffX = isVert ? vx + 0.2 : vx + 0.5 + t * 0.6;
+        const puffY = isVert ? vy + 0.3 - t * 0.6 : vy + 0.2;
         const sp = isoToScreen(puffX, puffY, 16 + t * 14);
         ctx.fillStyle = `rgba(203, 213, 225, ${(1 - t) * 0.42})`;
         ctx.beginPath(); ctx.arc(sp.x, sp.y, (3 + t * 5) * cam.zoom, 0, Math.PI * 2); ctx.fill();
@@ -1014,25 +1125,92 @@ window.HTCanvas = (() => {
     ctx.restore();
   }
 
+  function drawGateRoad25D(g, cols, rows) {
+    const wall = (g && g.wall) || 'top';
+    const pos = (g && g.pos) || 0;
+    let rx, ry, rw, rh, a, b;
+    if (wall === 'top') {
+      rx = pos - 0.35; ry = -5.2; rw = 2.7; rh = 5.2;
+      a = isoToScreen(pos + 1, -4.9, 0); b = isoToScreen(pos + 1, -0.2, 0);
+    } else if (wall === 'bottom') {
+      rx = pos - 0.35; ry = rows; rw = 2.7; rh = 5.2;
+      a = isoToScreen(pos + 1, rows + 0.2, 0); b = isoToScreen(pos + 1, rows + 4.9, 0);
+    } else if (wall === 'right') {
+      rx = cols; ry = pos - 0.35; rw = 5.2; rh = 2.7;
+      a = isoToScreen(cols + 0.2, pos + 1, 0); b = isoToScreen(cols + 4.9, pos + 1, 0);
+    } else {
+      rx = -5.2; ry = pos - 0.35; rw = 5.2; rh = 2.7;
+      a = isoToScreen(-4.9, pos + 1, 0); b = isoToScreen(-0.2, pos + 1, 0);
+    }
+    drawIsoFootprint(rx, ry, rw, rh, '#1b2232', '#334155', 1.2);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.32)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGateFrame25D(gKey, g, cols, rows, isOpen) {
+    const wall = (g && g.wall) || (gKey === 'in' ? 'top' : 'left');
+    const pos = (g && g.pos) || 0;
+    const isIn = gKey === 'in';
+    const isSel = selectedGateKey === gKey;
+    const borderCol = isSel ? '#ffffff' : (isIn ? '#f59e0b' : '#22c55e');
+    const fillOpen = isIn ? '#2e1a05' : '#042f2e';
+    const shutterCol = isIn ? '#92400e' : '#14532d';
+    const lblCol = isIn ? '#fcd34d' : '#86efac';
+    const lblText = isIn ? '⬇ CỔNG NHẬP GIẤY' : '⬆ CỔNG XUẤT HÀNG';
+    const isBackWall = (wall === 'top' || wall === 'left');
+    const gateH = isBackWall ? 34 : 18;
+    const gShutter = isOpen ? 6 : (gateH - 3);
+
+    let p0, p1;
+    if (wall === 'top') { p0 = { x: pos, y: 0 }; p1 = { x: pos + 2, y: 0 }; }
+    else if (wall === 'bottom') { p0 = { x: pos, y: rows }; p1 = { x: pos + 2, y: rows }; }
+    else if (wall === 'right') { p0 = { x: cols, y: pos }; p1 = { x: cols, y: pos + 2 }; }
+    else { p0 = { x: 0, y: pos }; p1 = { x: 0, y: pos + 2 }; }
+
+    const s0 = isoToScreen(p0.x, p0.y, 0), s1 = isoToScreen(p1.x, p1.y, 0);
+    const s1t = isoToScreen(p1.x, p1.y, gateH), s0t = isoToScreen(p0.x, p0.y, gateH);
+    ctx.save();
+    if (!isBackWall) ctx.globalAlpha = 0.78;
+    ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.lineTo(s1t.x, s1t.y); ctx.lineTo(s0t.x, s0t.y); ctx.closePath();
+    ctx.fillStyle = isOpen ? fillOpen : '#090d16'; ctx.fill();
+    ctx.strokeStyle = borderCol; ctx.lineWidth = isSel ? 2.8 : 2; ctx.stroke();
+
+    if (isBackWall) {
+      const s0b = isoToScreen(p0.x, p0.y, gateH - gShutter), s1b = isoToScreen(p1.x, p1.y, gateH - gShutter);
+      ctx.beginPath(); ctx.moveTo(s0b.x, s0b.y); ctx.lineTo(s1b.x, s1b.y); ctx.lineTo(s1t.x, s1t.y); ctx.lineTo(s0t.x, s0t.y); ctx.closePath();
+      ctx.fillStyle = shutterCol; ctx.fill();
+    }
+    ctx.restore();
+
+    if (!isOpen) {
+      const lbl = getGateIsoCenter(g, cols, rows, gateH + 5);
+      ctx.save();
+      ctx.fillStyle = lblCol;
+      ctx.font = `800 ${Math.max(8, Math.round(9.2 * cam.zoom))}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(lblText, lbl.x, lbl.y);
+      ctx.restore();
+    }
+  }
+
   function drawFactoryShellAndGates(state) {
     const cols = state.layout.cols;
     const rows = state.layout.rows;
     const gates = state.layout.gates || { in: { wall: 'top', pos: 4 }, out: { wall: 'left', pos: 8 } };
 
-    drawIsoFootprint(gates.in.pos - 0.35, -5.2, 2.7, 5.2, '#1b2232', '#334155', 1.2);
-    drawIsoFootprint(-5.2, gates.out.pos - 0.35, 5.2, 2.7, '#1b2232', '#334155', 1.2);
+    // Vẽ đường nhựa cho cả 2 cổng (hỗ trợ cả 4 cạnh!)
+    drawGateRoad25D(gates.in, cols, rows);
+    drawGateRoad25D(gates.out, cols, rows);
 
-    ctx.save();
-    ctx.strokeStyle = 'rgba(248, 250, 252, 0.32)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.4;
-    let rA = isoToScreen(gates.in.pos + 1, -4.9, 0), rB = isoToScreen(gates.in.pos + 1, -0.2, 0);
-    ctx.beginPath(); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.stroke();
-    rA = isoToScreen(-4.9, gates.out.pos + 1, 0); rB = isoToScreen(-0.2, gates.out.pos + 1, 0);
-    ctx.beginPath(); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.stroke();
-    ctx.restore();
-
-    (state.vehicles || []).forEach((v, idx) => drawVehicle25D(v, idx, gates));
+    // Xe ở tường sau (top/left) vẽ trước nền xưởng để tạo chiều sâu tự nhiên
+    (state.vehicles || []).forEach((v, idx) => {
+      const g = v.kind === 'in' ? gates.in : gates.out;
+      if (!g || g.wall === 'top' || g.wall === 'left') drawVehicle25D(v, idx, gates, cols, rows);
+    });
 
     drawIsoBox(0, 0, cols, rows, -10, 10, '#162033', '#0f172a', '#090e1a', '#26344d');
 
@@ -1045,40 +1223,10 @@ window.HTCanvas = (() => {
     ctx.beginPath(); ctx.moveTo(w0.x, w0.y); ctx.lineTo(w2.x, w2.y); ctx.lineTo(w2t.x, w2t.y); ctx.lineTo(w0t.x, w0t.y); ctx.closePath();
     ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#334155'; ctx.stroke();
 
-    // CỔNG NHẬP (viền cam giấy cuộn, chạm được!)
     const inOpen = (state.vehicles || []).some(v => v.kind === 'in' && (v.state === 'arriving' || v.state === 'loading'));
-    const gInH = inOpen ? 8 : 31;
-    const gi0 = isoToScreen(gates.in.pos, 0, 0), gi1 = isoToScreen(gates.in.pos + 2, 0, 0);
-    const gi1t = isoToScreen(gates.in.pos + 2, 0, 34), gi0t = isoToScreen(gates.in.pos, 0, 34);
-    ctx.beginPath(); ctx.moveTo(gi0.x, gi0.y); ctx.lineTo(gi1.x, gi1.y); ctx.lineTo(gi1t.x, gi1t.y); ctx.lineTo(gi0t.x, gi0t.y); ctx.closePath();
-    ctx.fillStyle = inOpen ? '#2e1a05' : '#090d16'; ctx.fill();
-    ctx.strokeStyle = selectedGateKey === 'in' ? '#ffffff' : '#f59e0b'; ctx.lineWidth = selectedGateKey === 'in' ? 2.8 : 2; ctx.stroke();
-    const gi0b = isoToScreen(gates.in.pos, 0, 34 - gInH), gi1b = isoToScreen(gates.in.pos + 2, 0, 34 - gInH);
-    ctx.beginPath(); ctx.moveTo(gi0b.x, gi0b.y); ctx.lineTo(gi1b.x, gi1b.y); ctx.lineTo(gi1t.x, gi1t.y); ctx.lineTo(gi0t.x, gi0t.y); ctx.closePath();
-    ctx.fillStyle = '#92400e'; ctx.fill();
-    if (!inOpen) {
-      const gInLbl = isoToScreen(gates.in.pos + 1, 0, 39);
-      ctx.fillStyle = '#fcd34d';
-      ctx.font = `800 ${Math.max(8, Math.round(9.2 * cam.zoom))}px Inter, sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText('⬇ CỔNG NHẬP GIẤY', gInLbl.x, gInLbl.y);
-    }
-
-    // CỔNG XUẤT (viền xanh lá thành phẩm, chạm được!)
     const outOpen = (state.vehicles || []).some(v => v.kind === 'out' && (v.state === 'arriving' || v.state === 'loading'));
-    const gOutH = outOpen ? 8 : 31;
-    const go0 = isoToScreen(0, gates.out.pos, 0), go1 = isoToScreen(0, gates.out.pos + 2, 0);
-    const go1t = isoToScreen(0, gates.out.pos + 2, 34), go0t = isoToScreen(0, gates.out.pos, 34);
-    ctx.beginPath(); ctx.moveTo(go0.x, go0.y); ctx.lineTo(go1.x, go1.y); ctx.lineTo(go1t.x, go1t.y); ctx.lineTo(go0t.x, go0t.y); ctx.closePath();
-    ctx.fillStyle = outOpen ? '#042f2e' : '#090d16'; ctx.fill();
-    ctx.strokeStyle = selectedGateKey === 'out' ? '#ffffff' : '#22c55e'; ctx.lineWidth = selectedGateKey === 'out' ? 2.8 : 2; ctx.stroke();
-    const go0b = isoToScreen(0, gates.out.pos, 34 - gOutH), go1b = isoToScreen(0, gates.out.pos + 2, 34 - gOutH);
-    ctx.beginPath(); ctx.moveTo(go0b.x, go0b.y); ctx.lineTo(go1b.x, go1b.y); ctx.lineTo(go1t.x, go1t.y); ctx.lineTo(go0t.x, go0t.y); ctx.closePath();
-    ctx.fillStyle = '#14532d'; ctx.fill();
-    if (!outOpen) {
-      const gOutLbl = isoToScreen(0, gates.out.pos + 1, 39);
-      ctx.fillStyle = '#86efac'; ctx.textAlign = 'center';
-      ctx.fillText('⬆ CỔNG XUẤT HÀNG', gOutLbl.x, gOutLbl.y);
-    }
+    drawGateFrame25D('in', gates.in, cols, rows, inOpen);
+    drawGateFrame25D('out', gates.out, cols, rows, outOpen);
 
     // Biển tên xưởng + Cấp xưởng trên tường
     const cn = window.HTEngine.getCustomNames ? window.HTEngine.getCustomNames() : {};
@@ -1098,6 +1246,12 @@ window.HTCanvas = (() => {
         drawIsoTile(x, y, checker, 'rgba(51, 65, 85, 0.24)');
       }
     }
+
+    // Xe ở tường trước (bottom/right) vẽ sau nền xưởng để nổi rõ phía trước!
+    (state.vehicles || []).forEach((v, idx) => {
+      const g = v.kind === 'in' ? gates.in : gates.out;
+      if (g && (g.wall === 'bottom' || g.wall === 'right')) drawVehicle25D(v, idx, gates, cols, rows);
+    });
   }
 
   function drawWalkways(state) {
@@ -1178,9 +1332,47 @@ window.HTCanvas = (() => {
     let rackFillBadge = '';
 
     if (b.kind === 'office') {
-      drawIsoBox(bx, by, bw, bh, 0, 22, '#38bdf8', '#0284c7', '#0369a1', '#bae6fd');
-      drawIsoBox(bx + 0.15, by + 0.15, bw - 0.3, bh - 0.3, 22, 6, '#e0f2fe', '#7dd3fc', '#38bdf8');
-      drawIsoBox(bx + 0.22, by + 0.22, 0.55, 0.4, 28, 4, '#0f172a', '#1e293b', '#0284c7');
+      // VĂN PHÒNG KÍNH TRONG SUỐT (Tầng 1: sàn sáng, vách kính hậu & 3 bàn Thiết kế · Kế toán · Quản lý)
+      drawIsoFootprint(bx, by, bw, bh, 'rgba(226, 232, 240, 0.22)', '#38bdf8', 1.8);
+      // Vách lưng kính mảnh (phía sau, không che nhân vật bên trong)
+      const gh = 26;
+      const p00 = isoToScreen(bx, by, 0), p10 = isoToScreen(bx + bw, by, 0), p01 = isoToScreen(bx, by + bh, 0);
+      const p00t = isoToScreen(bx, by, gh), p10t = isoToScreen(bx + bw, by, gh), p01t = isoToScreen(bx, by + bh, gh);
+      ctx.save();
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y); ctx.lineTo(p10t.x, p10t.y); ctx.lineTo(p00t.x, p00t.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p00.x, p00.y); ctx.lineTo(p01.x, p01.y); ctx.lineTo(p01t.x, p01t.y); ctx.lineTo(p00t.x, p00t.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 3 Bàn làm việc: Thiết kế (tím) · Kế toán (xanh ngọc) · Quản lý (xanh dương)
+      const hasDesignWork = (state.incomingOrders && state.incomingOrders.length > 0) || (state.activeOrders && state.activeOrders.length > 0);
+      const hasAccWork = (state.pendingReceivables && state.pendingReceivables.length > 0) || (state.dailyStats && state.dailyStats.ordersCompleted > 0);
+      const blink = Math.sin(animTime * 5) > 0;
+      const desks = [
+        { key: 'Thiết kế', frac: 0.20, monCol: hasDesignWork && blink ? '#e879f9' : '#a855f7', topCol: '#cbd5e1' },
+        { key: 'Kế toán', frac: 0.50, monCol: hasAccWork && blink ? '#34d399' : '#10b981', topCol: '#cbd5e1' },
+        { key: 'Quản lý', frac: 0.80, monCol: blink ? '#38bdf8' : '#0ea5e9', topCol: '#e2e8f0' }
+      ];
+      desks.forEach(dk => {
+        const dx = horiz ? bx + bw * dk.frac - 0.26 : bx + Math.min(0.45, bw * 0.28);
+        const dy = horiz ? by + Math.min(0.48, bh * 0.34) : by + bh * dk.frac - 0.26;
+        const dw = horiz ? Math.min(0.56, bw * 0.24) : Math.min(0.48, bw * 0.34);
+        const dh = horiz ? Math.min(0.44, bh * 0.28) : Math.min(0.56, bh * 0.24);
+        drawIsoBox(dx, dy, dw, dh, 0, 5.5, dk.topCol, '#94a3b8', '#475569', '#f8fafc');
+        // Màn hình máy tính phát sáng khi có việc
+        drawIsoBox(dx + dw * 0.22, dy + dh * 0.15, dw * 0.55, dh * 0.22, 5.5, 4.5, dk.monCol, '#1e293b', '#0f172a', dk.monCol);
+        if (cam.zoom >= 0.88) {
+          const lp = isoToScreen(dx + dw / 2, dy + dh + 0.12, 11);
+          ctx.save();
+          ctx.font = `700 ${Math.max(7.5, Math.round(8.2 * cam.zoom))}px Inter, sans-serif`;
+          ctx.fillStyle = dk.monCol;
+          ctx.textAlign = 'center';
+          ctx.fillText(dk.key, lp.x, lp.y);
+          ctx.restore();
+        }
+      });
     } else if (b.kind === 'rack_paper') {
       // Ô KHO GIẤY VIỀN CAM: cuộn tròn trên từng tầng kệ (1..3)
       const racks = Math.max(1, Math.min(3, state.rackLevel || 1));
@@ -1400,11 +1592,14 @@ window.HTCanvas = (() => {
 
   function drawActor25D(a, state) {
     const isMoving = (Array.isArray(a.path) && a.path.length > 0) || Math.hypot(a.tx - a.x, a.ty - a.y) > 0.1;
-    const stride = isMoving ? Math.sin(animTime * 13 + a.x * 3) : 0;
-    const bob = isMoving ? Math.abs(stride) * 3.2 : (a.activity === 'operate' || a.activity === 'repair' ? Math.abs(Math.sin(animTime * 5 + a.y)) * 1.1 : 0);
+    const isHeavyCarry = (a.carrying === 'paper' || a.carrying === 'wip' || a.carrying === 'box');
+    const cadence = isHeavyCarry ? 9.5 : 13;
+    const stride = isMoving ? Math.sin(animTime * cadence + a.x * 3) : 0;
+    const bob = isMoving ? Math.abs(stride) * (isHeavyCarry ? 2.1 : 3.2) : (a.activity === 'operate' || a.activity === 'repair' ? Math.abs(Math.sin(animTime * 5 + a.y)) * 1.1 : 0);
     const p = isoToScreen(a.x, a.y, 0);
     const z = cam.zoom;
     const dir = a.facing || 1;
+    const leanX = isHeavyCarry ? dir * 2.0 * z : 0;
     const isSel = selectedActorId === a.id;
     const playerRoleAct = window.HTActors.getPlayerRoleActor ? window.HTActors.getPlayerRoleActor(state) : null;
     const isCurrentRoleHero = playerRoleAct && playerRoleAct.id === a.id;
@@ -1419,66 +1614,102 @@ window.HTCanvas = (() => {
       ctx.stroke();
     }
 
-    // Nếu nhân viên vận chuyển đang lái XE NÂNG MÁY!
+    // Nếu nhân viên vận chuyển đang lái XE NÂNG MÁY (có càng nâng & đúng loại hàng đang chở!)
     if (a.carrying === 'forklift') {
       drawIsoBox(a.x - 0.28, a.y - 0.28, 0.56, 0.56, 0, 8, '#facc15', '#eab308', '#ca8a04', '#fef08a');
-      drawCrate25D(a.x + dir * 0.22 - 0.18, a.y - 0.18, 0.36, 0.36, 3, 5.5);
+      const forkLiftZ = 3 + Math.abs(Math.sin(animTime * 2.5)) * 1.5;
+      if (a.carryShape === 'paper') {
+        drawPaperRoll25D(a.x + dir * 0.3, a.y + 0.05, forkLiftZ, 0.52, '#ffffff', '#cbd5e1', false, 6);
+      } else {
+        drawCrate25D(a.x + dir * 0.22 - 0.18, a.y - 0.18, 0.38, 0.38, forkLiftZ, 5.8);
+      }
     }
 
+    // Bóng đổ dưới chân
     ctx.fillStyle = 'rgba(0,0,0,0.44)';
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y, 6.8 * z, 3.3 * z, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y, (isHeavyCarry ? 7.8 : 6.8) * z, 3.4 * z, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Đôi chân (bước ngắn & vững hơn khi bê nặng)
+    const stepAmp = isHeavyCarry ? 1.7 : 2.3;
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = Math.max(1.5, 2.3 * z);
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(p.x - 1.8 * z, p.y - 4.5 * z);
-    ctx.lineTo(p.x - (1.8 + stride * 2.2) * z, p.y - 0.5 * z);
+    ctx.lineTo(p.x - (1.8 + stride * stepAmp) * z, p.y - 0.5 * z);
     ctx.moveTo(p.x + 1.8 * z, p.y - 4.5 * z);
-    ctx.lineTo(p.x + (1.8 + stride * 2.2) * z, p.y - 0.5 * z);
+    ctx.lineTo(p.x + (1.8 + stride * stepAmp) * z, p.y - 0.5 * z);
     ctx.stroke();
 
     const bodyY = p.y - (8.5 + bob) * z;
+    const armSwing = isMoving ? stride * 2.2 : (a.activity === 'operate' || a.activity === 'repair' ? Math.sin(animTime * 9) * 2.4 : 0);
+
+    // TAY TRONG (khi bê hàng nặng -> đưa ra trước đỡ phía sau kiện hàng!)
+    if (isHeavyCarry) {
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = Math.max(1.4, 2.0 * z);
+      ctx.beginPath();
+      ctx.moveTo(p.x + leanX + dir * 2.4 * z, bodyY - 2.6 * z);
+      ctx.lineTo(p.x + leanX + dir * 7.8 * z, bodyY - 1.2 * z);
+      ctx.stroke();
+    }
+
+    // Thân áo (nghiêng nhẹ về trước khi bê hàng nặng)
     ctx.fillStyle = a.shirtColor;
     ctx.beginPath();
-    ctx.roundRect(p.x - 4.6 * z, bodyY - 5 * z, 9.2 * z, 10.5 * z, 3 * z);
+    ctx.roundRect(p.x + leanX * 0.6 - 4.6 * z, bodyY - 5 * z, 9.2 * z, 10.5 * z, 3 * z);
     ctx.fill();
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
 
-    const armSwing = isMoving ? stride * 2.2 : (a.activity === 'operate' || a.activity === 'repair' ? Math.sin(animTime * 9) * 2.4 : 0);
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = Math.max(1.3, 1.9 * z);
-    ctx.beginPath();
-    ctx.moveTo(p.x + dir * 3.8 * z, bodyY - 2 * z);
-    ctx.lineTo(p.x + dir * (6.2 * z), bodyY + (1 + armSwing) * z);
-    ctx.stroke();
-
+    // Đầu & Mũ
     const headY = bodyY - 9.2 * z;
     ctx.fillStyle = '#fde68a';
     ctx.beginPath();
-    ctx.arc(p.x, headY, 4.3 * z, 0, Math.PI * 2);
+    ctx.arc(p.x + leanX, headY, 4.3 * z, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9; ctx.stroke();
 
     ctx.fillStyle = a.hatColor;
     ctx.beginPath();
-    ctx.arc(p.x, headY - 1.7 * z, 4.5 * z, Math.PI, 0);
+    ctx.arc(p.x + leanX, headY - 1.7 * z, 4.5 * z, Math.PI, 0);
     ctx.fill();
 
-    const itemX = p.x + dir * 5.2 * z;
+    // KIỆN HÀNG CẦM TRÊN TAY (đúng hình dạng từng khâu!)
+    const itemX = p.x + leanX + dir * (isHeavyCarry ? 6.8 : 5.2) * z;
+    const itemY = bodyY - 1.4 * z;
     if (a.carrying === 'paper') {
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(itemX, bodyY - 1 * z, 3.6 * z, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Cuộn giấy trắng tròn có lõi xám & đai cam
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.roundRect(itemX - 4.6 * z, itemY - 3.6 * z, 9.2 * z, 6.8 * z, 2.5 * z); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.ellipse(itemX + dir * 3.6 * z, itemY - 0.2 * z, 2.0 * z, 3.3 * z, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.ellipse(itemX + dir * 3.6 * z, itemY - 0.2 * z, 0.8 * z, 1.3 * z, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2 * z;
+      ctx.beginPath(); ctx.moveTo(itemX - 0.6 * z, itemY - 3.5 * z); ctx.lineTo(itemX - 0.6 * z, itemY + 3.1 * z); ctx.stroke();
     } else if (a.carrying === 'wip') {
-      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 0.9;
-      ctx.fillRect(itemX - 3 * z, bodyY - 3.5 * z, 6.2 * z, 4.5 * z);
-      ctx.strokeRect(itemX - 3 * z, bodyY - 3.5 * z, 6.2 * z, 4.5 * z);
+      // Chồng giấy in / bán thành phẩm xếp lớp nhiều màu CMYK
+      const colsStack = ['#38bdf8', '#f472b6', '#facc15', '#ffffff'];
+      for (let ly = 0; ly < 4; ly++) {
+        ctx.fillStyle = colsStack[ly];
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 0.7;
+        ctx.fillRect(itemX - 4.4 * z, itemY + (1.8 - ly * 1.65) * z, 8.8 * z, 1.7 * z);
+        ctx.strokeRect(itemX - 4.4 * z, itemY + (1.8 - ly * 1.65) * z, 8.8 * z, 1.7 * z);
+      }
     } else if (a.carrying === 'box') {
-      ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 0.9;
-      ctx.fillRect(itemX - 3 * z, bodyY - 4.2 * z, 6.6 * z, 6.2 * z);
-      ctx.strokeRect(itemX - 3 * z, bodyY - 4.2 * z, 6.6 * z, 6.2 * z);
+      // Thùng carton nâu 3D buộc dây đai vàng
+      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 0.9;
+      ctx.fillRect(itemX - 4.6 * z, itemY - 4.0 * z, 9.2 * z, 7.6 * z);
+      ctx.strokeRect(itemX - 4.6 * z, itemY - 4.0 * z, 9.2 * z, 7.6 * z);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(itemX - 4.6 * z, itemY - 4.0 * z, 9.2 * z, 2.0 * z);
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.1 * z;
+      ctx.beginPath();
+      ctx.moveTo(itemX, itemY - 4.0 * z); ctx.lineTo(itemX, itemY + 3.6 * z);
+      ctx.moveTo(itemX - 4.6 * z, itemY - 0.2 * z); ctx.lineTo(itemX + 4.6 * z, itemY - 0.2 * z);
+      ctx.stroke();
     } else if (a.carrying === 'proof') {
       ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 0.8;
       ctx.fillRect(itemX - 2.5 * z, bodyY - 3 * z, 5 * z, 6 * z);
@@ -1493,13 +1724,27 @@ window.HTCanvas = (() => {
       ctx.beginPath(); ctx.moveTo(itemX - 2 * z, bodyY + 1 * z); ctx.lineTo(itemX + 3.5 * z, bodyY - 4 * z); ctx.stroke();
     }
 
+    // TAY NGOÀI (khi bê nặng -> ôm vòng bên ngoài kiện hàng, nắm chặt mép kiện!)
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = Math.max(1.4, 2.0 * z);
+    ctx.beginPath();
+    if (isHeavyCarry) {
+      ctx.moveTo(p.x + leanX * 0.5 - dir * 1.2 * z, bodyY - 1.8 * z);
+      ctx.lineTo(itemX - dir * 1.2 * z, itemY + 1.4 * z);
+      ctx.lineTo(itemX + dir * 2.2 * z, itemY + 0.4 * z);
+    } else {
+      ctx.moveTo(p.x + dir * 3.8 * z, bodyY - 2 * z);
+      ctx.lineTo(p.x + dir * (6.2 * z), bodyY + (1 + armSwing) * z);
+    }
+    ctx.stroke();
+
     if (a.emote && a.emote.expiresAt > Date.now()) {
       ctx.font = `${Math.max(11, Math.round(13 * z))}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(a.emote.icon, p.x, headY - 9 * z - Math.abs(Math.sin(animTime * 6)) * 3);
+      ctx.fillText(a.emote.icon, p.x + leanX, headY - 9 * z - Math.abs(Math.sin(animTime * 6)) * 3);
     }
 
-    if (isSel || isCurrentRoleHero || a.role === 'customer' || (z >= 1.15 && (a.role === 'manager' || a.role === 'transport'))) {
+    if (isSel || isCurrentRoleHero || a.role === 'customer' || (z >= 1.05 && (a.role === 'manager' || a.role === 'designer' || a.role === 'accountant' || a.role === 'transport'))) {
       const shortName = a.name.length > 18 ? a.name.slice(0, 17) + '…' : a.name;
       ctx.font = `700 ${Math.max(8, Math.round(9 * z))}px Inter, sans-serif`;
       ctx.fillStyle = isSel ? '#38bdf8' : (isCurrentRoleHero ? '#34d399' : '#fde047');
@@ -1718,10 +1963,19 @@ window.HTCanvas = (() => {
     drawFactoryShellAndGates(state);
     drawWalkways(state);
 
-    // Gộp Khối máy/Kệ + Kiện hàng trên sàn + Nhân vật theo chiều sâu Isometric (Painter's Algorithm)
+    // Gộp Khối máy/Kệ + Kiện hàng trên sàn + Nhân vật + Vách kính trước Văn phòng theo chiều sâu Isometric
     const blocks = window.HTEngine.getLayoutBlocks(state);
     const renderList = [];
-    blocks.forEach(b => renderList.push({ type: 'block', depth: b.x + b.y + (b.w + b.h) * 0.5, obj: b }));
+    blocks.forEach(b => {
+      if (b.kind === 'office') {
+        // Nền + 3 bàn Văn phòng kính vẽ trước nhân vật bên trong
+        renderList.push({ type: 'block', depth: b.x + b.y + 0.05, obj: b });
+        // Vách kính trước trong suốt + cửa kính vẽ sau nhân vật bên trong!
+        renderList.push({ type: 'office_glass_front', depth: b.x + b.y + b.w + b.h - 0.05, obj: b });
+      } else {
+        renderList.push({ type: 'block', depth: b.x + b.y + (b.w + b.h) * 0.5, obj: b });
+      }
+    });
     (state.cargoItems || []).filter(c => c.kind !== 'finished_box').forEach(c => {
       renderList.push({ type: 'cargo', depth: c.gx + c.gy + 0.12, obj: c });
     });
@@ -1730,6 +1984,34 @@ window.HTCanvas = (() => {
 
     renderList.forEach(item => {
       if (item.type === 'block') drawBlock25D(item.obj, state);
+      else if (item.type === 'office_glass_front') {
+        const b = item.obj;
+        const pad = 0.12, bx = b.x + pad, by = b.y + pad, bw = b.w - pad * 2, bh = b.h - pad * 2;
+        const gh = 26;
+        const p10 = isoToScreen(bx + bw, by, 0), p11 = isoToScreen(bx + bw, by + bh, 0), p01 = isoToScreen(bx, by + bh, 0);
+        const p10t = isoToScreen(bx + bw, by, gh), p11t = isoToScreen(bx + bw, by + bh, gh), p01t = isoToScreen(bx, by + bh, gh);
+        // Cửa kính mở ở giữa cạnh trước (by + bh)
+        const dA = isoToScreen(bx + bw * 0.36, by + bh, 0), dB = isoToScreen(bx + bw * 0.64, by + bh, 0);
+        const dAt = isoToScreen(bx + bw * 0.36, by + bh, gh), dBt = isoToScreen(bx + bw * 0.64, by + bh, gh);
+        ctx.save();
+        // Kính mặt phải
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.15)';
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(p10.x, p10.y); ctx.lineTo(p11.x, p11.y); ctx.lineTo(p11t.x, p11t.y); ctx.lineTo(p10t.x, p10t.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Kính mặt trước (chừa khoảng cửa kính mở ở giữa)
+        ctx.beginPath(); ctx.moveTo(p01.x, p01.y); ctx.lineTo(dA.x, dA.y); ctx.lineTo(dAt.x, dAt.y); ctx.lineTo(p01t.x, p01t.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(dB.x, dB.y); ctx.lineTo(p11.x, p11.y); ctx.lineTo(p11t.x, p11t.y); ctx.lineTo(dBt.x, dBt.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Khung trên cửa kính + vệt ánh sáng phản chiếu kính
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(dAt.x, dAt.y); ctx.lineTo(dBt.x, dBt.y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(p10.x + (p11.x - p10.x) * 0.25, p10t.y + 4);
+        ctx.lineTo(p10.x + (p11.x - p10.x) * 0.55, p11.y - 4);
+        ctx.stroke();
+        ctx.restore();
+      }
       else if (item.type === 'cargo') drawCargoItem25D(item.obj);
       else drawActor25D(item.obj, state);
     });

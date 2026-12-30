@@ -174,32 +174,52 @@ window.HTEngine = (() => {
     const rows = Math.min(20, Math.max(s.layout ? s.layout.rows : lvlSpec.rows, lvlSpec.rows + extraWorkerRows));
 
     const positions = {};
-    positions.block_office = { x: 0, y: 0, rot: 0 };
+    positions.block_office = { x: 0, y: 0, rot: 0, w: 3, h: 2 };
 
-    // Kệ giấy gần Cổng Nhập (tường trên), Kệ TP gần Cổng Xuất (tường trái dưới)
+    // Kệ giấy gần Cổng Nhập (tường trên, bắt đầu từ x=4 cạnh Văn phòng kính 3x2), Kệ TP gần Cổng Xuất
     if (Array.isArray(s.racks)) {
       let pIdx = 0, fIdx = 0, bIdx = 0;
       s.racks.forEach(r => {
         if (r.kind === 'rack_paper') {
-          r.x = Math.min(cols - 2, 3 + (pIdx % 3) * 2);
+          r.x = Math.min(cols - 2, 4 + (pIdx % 3) * 2);
           r.y = Math.floor(pIdx / 3);
+          r.w = r.w || 2;
+          r.h = r.h || 1;
           r.rot = 0;
           pIdx++;
         } else if (r.kind === 'rack_finished') {
           r.x = Math.min(cols - 2, 1 + (fIdx % 2) * 2);
           r.y = Math.max(6, rows - 2 - Math.floor(fIdx / 2));
+          r.w = r.w || 2;
+          r.h = r.h || 1;
           r.rot = 0;
           fIdx++;
         } else {
           r.x = Math.min(cols - 1, 5 + bIdx);
           r.y = Math.max(4, rows - 2);
+          r.w = r.w || 1;
+          r.h = r.h || 1;
           r.rot = 0;
           bIdx++;
         }
       });
     }
 
-    // Xếp máy đang sở hữu theo 3 dãy công nghệ, cách nhau bằng lối đi vàng (y=3, y=6, y=9...)
+    // Đánh dấu ô đã chiếm bởi Văn phòng kính 3x2 và các Kệ kho trước khi xếp máy
+    const occupied = new Set();
+    for (let ox = 0; ox < 3; ox++) for (let oy = 0; oy < 2; oy++) occupied.add(`${ox},${oy}`);
+    (s.racks || []).forEach(r => {
+      const rw = r.w || (r.kind === 'rack_buffer' ? 1 : 2);
+      const rh = r.h || 1;
+      for (let x = r.x; x < r.x + rw; x++) for (let y = r.y; y < r.y + rh; y++) occupied.add(`${x},${y}`);
+    });
+    const isRectFree = (tx, ty, tw, th) => {
+      if (tx < 0 || ty < 0 || tx + tw > cols || ty + th > rows) return false;
+      for (let x = tx; x < tx + tw; x++) for (let y = ty; y < ty + th; y++) if (occupied.has(`${x},${y}`)) return false;
+      return true;
+    };
+
+    // Xếp máy đang sở hữu theo dãy công nghệ, không bao giờ đè lên Kệ kho hoặc Văn phòng!
     const owned = (s.machines || []).filter(m => m.owned);
     const rowOrder = ['cutter', 'plate', 'digital', 'offset_2c', 'offset_4c', 'autoline', 'laminator', 'diecut', 'stitch', 'glue_sew', 'spiral', 'trim', 'pack'];
     owned.sort((a, b) => rowOrder.indexOf(a.type) - rowOrder.indexOf(b.type));
@@ -207,29 +227,23 @@ window.HTEngine = (() => {
     let curX = 1;
     let curY = 4;
     owned.forEach(m => {
-      if (curX + m.gridW > cols - 1) {
-        curX = 1;
-        curY += 3; // Chừa 1 hàng lối đi ở giữa!
+      let placed = null;
+      if (curX + m.gridW > cols - 1) { curX = 1; curY += 3; }
+      if (isRectFree(curX, curY, m.gridW, m.gridH)) {
+        placed = { x: curX, y: curY };
+      } else {
+        // Quét tìm ô trống gần nhất trên sàn
+        outer: for (let ty = 2; ty <= rows - m.gridH; ty++) {
+          for (let tx = 0; tx <= cols - m.gridW; tx++) {
+            if (isRectFree(tx, ty, m.gridW, m.gridH)) { placed = { x: tx, y: ty }; break outer; }
+          }
+        }
       }
-      if (curY + m.gridH > rows) {
-        curY = Math.max(1, rows - m.gridH);
-      }
-      positions[m.id] = { x: curX, y: curY, rot: 0 };
-      curX += m.gridW + 1;
-    });
-
-    // Kẻ lối đi vàng tự động quanh các dãy
-    const occupied = new Set();
-    occupied.add('0,0'); occupied.add('1,0'); occupied.add('0,1'); occupied.add('1,1');
-    (s.racks || []).forEach(r => {
-      const rw = r.rot % 2 === 1 ? (r.h || 1) : (r.w || 2);
-      const rh = r.rot % 2 === 1 ? (r.w || 2) : (r.h || 1);
-      for (let x = r.x; x < r.x + rw; x++) for (let y = r.y; y < r.y + rh; y++) occupied.add(`${x},${y}`);
-    });
-    owned.forEach(m => {
-      const p = positions[m.id];
-      if (!p) return;
-      for (let x = p.x; x < p.x + m.gridW; x++) for (let y = p.y; y < p.y + m.gridH; y++) occupied.add(`${x},${y}`);
+      if (!placed) placed = { x: Math.max(0, cols - m.gridW), y: Math.max(2, rows - m.gridH) };
+      positions[m.id] = { x: placed.x, y: placed.y, rot: 0, w: m.gridW, h: m.gridH };
+      for (let x = placed.x; x < placed.x + m.gridW; x++) for (let y = placed.y; y < placed.y + m.gridH; y++) occupied.add(`${x},${y}`);
+      curX = placed.x + m.gridW + 1;
+      curY = placed.y;
     });
 
     const walkways = [];
@@ -242,6 +256,16 @@ window.HTEngine = (() => {
       }
     }
 
+    const prevGates = (s.layout && s.layout.gates) ? s.layout.gates : {
+      in: { wall: 'top', pos: Math.min(cols - 3, 5) },
+      out: { wall: 'left', pos: Math.min(rows - 3, Math.max(4, rows - 3)) }
+    };
+    const clampGatePos = (g) => {
+      const wall = ['top', 'bottom', 'left', 'right'].includes(g.wall) ? g.wall : 'top';
+      const maxP = (wall === 'top' || wall === 'bottom') ? Math.max(0, cols - 2) : Math.max(0, rows - 2);
+      return { wall, pos: clamp(Number(g.pos) || 0, 0, maxP) };
+    };
+
     s.layout = {
       cols,
       rows,
@@ -251,13 +275,11 @@ window.HTEngine = (() => {
       efficiency: 105,
       avgDist: 4.2,
       walkwayBonus: 8,
-      gates: (s.layout && s.layout.gates) ? s.layout.gates : {
-        in: { wall: 'top', pos: Math.min(cols - 3, 4) },
-        out: { wall: 'left', pos: Math.min(rows - 3, Math.max(4, rows - 3)) }
+      gates: {
+        in: clampGatePos(prevGates.in || { wall: 'top', pos: 5 }),
+        out: clampGatePos(prevGates.out || { wall: 'left', pos: Math.max(4, rows - 3) })
       }
     };
-    s.layout.gates.in.pos = clamp(s.layout.gates.in.pos, 1, Math.max(1, cols - 3));
-    s.layout.gates.out.pos = clamp(s.layout.gates.out.pos, 1, Math.max(1, rows - 3));
     computeLayoutEfficiency(s);
   }
 
@@ -452,6 +474,17 @@ window.HTEngine = (() => {
   }
 
   // ===== MẶT BẰNG 2.5D / 2D & TỰ NHƯỜNG CHỖ =====
+  function getGateAnchorTile(gate, cols, rows) {
+    const g = gate || { wall: 'top', pos: 4 };
+    const wall = ['top', 'bottom', 'left', 'right'].includes(g.wall) ? g.wall : 'top';
+    const maxP = (wall === 'top' || wall === 'bottom') ? Math.max(0, cols - 2) : Math.max(0, rows - 2);
+    const pos = clamp(Number(g.pos) || 0, 0, maxP);
+    if (wall === 'top') return { wall, pos, gx: pos + 0.5, gy: 0.25, outDx: 0, outDy: -1 };
+    if (wall === 'bottom') return { wall, pos, gx: pos + 0.5, gy: rows - 0.75, outDx: 0, outDy: 1 };
+    if (wall === 'right') return { wall, pos, gx: cols - 0.75, gy: pos + 0.5, outDx: 1, outDy: 0 };
+    return { wall: 'left', pos, gx: 0.25, gy: pos + 0.5, outDx: -1, outDy: 0 };
+  }
+
   function getLayoutBlocks(s = state) {
     if (!s || !s.layout) return [];
     const D = window.HTData;
@@ -460,23 +493,23 @@ window.HTEngine = (() => {
 
     D.BASE_BLOCKS.forEach(b => {
       const p = pos[b.id] || { x: b.defX, y: b.defY, rot: 0 };
-      const w = p.rot % 2 === 1 ? b.gridH : b.gridW;
-      const h = p.rot % 2 === 1 ? b.gridW : b.gridH;
+      const w = Number(p.w) || (p.rot % 2 === 1 ? b.gridH : b.gridW);
+      const h = Number(p.h) || (p.rot % 2 === 1 ? b.gridW : b.gridH);
       blocks.push({ id: b.id, code: b.code, name: b.name, kind: b.kind, deptId: b.deptId, x: p.x, y: p.y, w, h, rot: p.rot || 0, height3d: b.height3d, machine: null, rack: null });
     });
 
     (s.racks || []).forEach(r => {
       const baseW = r.kind === 'rack_buffer' ? 1 : 2;
       const baseH = 1;
-      const w = (r.rot || 0) % 2 === 1 ? baseH : baseW;
-      const h = (r.rot || 0) % 2 === 1 ? baseW : baseH;
+      const w = Number(r.w) || ((r.rot || 0) % 2 === 1 ? baseH : baseW);
+      const h = Number(r.h) || ((r.rot || 0) % 2 === 1 ? baseW : baseH);
       blocks.push({ id: r.id, code: r.code, name: r.name, kind: r.kind, deptId: r.deptId, x: r.x, y: r.y, w, h, rot: r.rot || 0, height3d: r.kind === 'rack_buffer' ? 16 : 22, machine: null, rack: r });
     });
 
     (s.machines || []).filter(m => m.owned).forEach(m => {
       const p = pos[m.id] || { x: m.defX, y: m.defY, rot: 0 };
-      const w = (p.rot || 0) % 2 === 1 ? m.gridH : m.gridW;
-      const h = (p.rot || 0) % 2 === 1 ? m.gridW : m.gridH;
+      const w = Number(p.w) || ((p.rot || 0) % 2 === 1 ? m.gridH : m.gridW);
+      const h = Number(p.h) || ((p.rot || 0) % 2 === 1 ? m.gridW : m.gridH);
       blocks.push({ id: m.id, code: m.code, name: m.name, kind: m.visualKind || m.type, deptId: m.deptId, x: p.x, y: p.y, w, h, rot: p.rot || 0, height3d: m.height3d || 26, machine: m, rack: null });
     });
 
@@ -520,8 +553,11 @@ window.HTEngine = (() => {
     getLayoutBlocks(s).forEach(b => {
       for (let x = b.x; x < b.x + b.w; x++) for (let y = b.y; y < b.y + b.h; y++) occupied.add(`${x},${y}`);
     });
-    const nextW = new Set((s.layout.walkways || []).filter(k => !occupied.has(k)));
-    // Đảm bảo có lối đi dọc cổng vào -> cổng ra
+    const nextW = new Set((s.layout.walkways || []).filter(k => {
+      const [wx, wy] = k.split(',').map(Number);
+      return wx >= 0 && wy >= 0 && wx < s.layout.cols && wy < s.layout.rows && !occupied.has(k);
+    }));
+    // Đảm bảo có lối đi trục chính
     for (let x = 0; x < s.layout.cols; x++) {
       if (!occupied.has(`${x},3`)) nextW.add(`${x},3`);
       if (s.layout.rows > 7 && !occupied.has(`${x},7`)) nextW.add(`${x},7`);
@@ -532,7 +568,16 @@ window.HTEngine = (() => {
     s.layout.walkways = Array.from(nextW);
   }
 
-  // Kéo máy tới chỗ mới: máy nào vướng sẽ tự nhường sang chỗ trống gần nhất & lối đi tự vẽ lại (chuẩn v5.3!)
+  function setBlockTransform(blk, nx, ny, nw, nh, nrot, s = state) {
+    if (blk.rack) {
+      const r = s.racks.find(x => x.id === blk.id);
+      if (r) { r.x = nx; r.y = ny; r.w = nw; r.h = nh; r.rot = nrot; }
+    } else {
+      s.layout.positions[blk.id] = { x: nx, y: ny, w: nw, h: nh, rot: nrot };
+    }
+  }
+
+  // Kéo máy tới chỗ mới: máy nào vướng sẽ tự nhường sang chỗ trống gần nhất & lối đi tự vẽ lại (chuẩn v5.4!)
   function moveBlock(blockId, gx, gy) {
     const blocks = getLayoutBlocks(state);
     const b = blocks.find(x => x.id === blockId);
@@ -545,18 +590,8 @@ window.HTEngine = (() => {
     }
 
     const colliding = blocks.filter(o => o.id !== blockId && rectsOverlap(gx, gy, b.w, b.h, o.x, o.y, o.w, o.h));
-    // Tạm đặt khối chính vào chỗ mới
     const oldX = b.x, oldY = b.y;
-    const setBlockCoords = (blk, nx, ny) => {
-      if (blk.rack) {
-        const r = state.racks.find(x => x.id === blk.id);
-        if (r) { r.x = nx; r.y = ny; }
-      } else {
-        state.layout.positions[blk.id] = { x: nx, y: ny, rot: blk.rot };
-      }
-    };
-
-    setBlockCoords(b, gx, gy);
+    setBlockTransform(b, gx, gy, b.w, b.h, b.rot);
 
     // Cho các khối bị vướng tự nhường sang ô trống gần nhất (ưu tiên chỗ cũ của khối vừa kéo)
     const displacedPlans = [];
@@ -567,14 +602,13 @@ window.HTEngine = (() => {
       const spot = findFreeSpot(col.id, col.w, col.h, oldX, oldY, state, restIgnore)
         || findFreeSpot(col.id, col.w, col.h, col.x, col.y, state, restIgnore);
       if (!spot) { allOk = false; break; }
-      setBlockCoords(col, spot.x, spot.y);
+      setBlockTransform(col, spot.x, spot.y, col.w, col.h, col.rot);
       displacedPlans.push(col.code);
     }
 
     if (!allOk) {
-      // Hoàn tác nếu sàn quá chật không còn chỗ nhường
-      setBlockCoords(b, oldX, oldY);
-      colliding.forEach(c => setBlockCoords(c, c.x, c.y));
+      setBlockTransform(b, oldX, oldY, b.w, b.h, b.rot);
+      colliding.forEach(c => setBlockTransform(c, c.x, c.y, c.w, c.h, c.rot));
       return { ok: false, msg: 'Sàn quá chật, không đủ ô trống để máy bên cạnh nhường chỗ!' };
     }
 
@@ -586,6 +620,56 @@ window.HTEngine = (() => {
     saveGame();
     notify();
     return { ok: true, displaced: displacedPlans };
+  }
+
+  // Đổi kích thước máy / văn phòng / kệ trực tiếp bằng nút +/- Ngang, +/- Dọc (tự dạt máy bên cạnh nếu chạm!)
+  function resizeBlock(blockId, dw = 0, dh = 0) {
+    const blocks = getLayoutBlocks(state);
+    const b = blocks.find(x => x.id === blockId);
+    if (!b) return { ok: false, msg: 'Chưa chọn khối cần chỉnh kích thước!' };
+    const minW = b.kind === 'office' ? 2 : 1;
+    const minH = b.kind === 'office' ? 2 : 1;
+    const maxW = Math.min(5, state.layout.cols);
+    const maxH = Math.min(4, state.layout.rows);
+    const nw = clamp(b.w + dw, minW, maxW);
+    const nh = clamp(b.h + dh, minH, maxH);
+    if (nw === b.w && nh === b.h) {
+      return { ok: false, msg: `Đã tới giới hạn cỡ (${minW}×${minH} đến ${maxW}×${maxH} ô).` };
+    }
+
+    // Nếu phóng to chạm mép sàn thì tự dịch vào trong 1 ô
+    const nx = clamp(b.x, 0, Math.max(0, state.layout.cols - nw));
+    const ny = clamp(b.y, 0, Math.max(0, state.layout.rows - nh));
+    const colliding = blocks.filter(o => o.id !== blockId && rectsOverlap(nx, ny, nw, nh, o.x, o.y, o.w, o.h));
+
+    const oldState = { x: b.x, y: b.y, w: b.w, h: b.h, rot: b.rot };
+    setBlockTransform(b, nx, ny, nw, nh, b.rot);
+
+    const displaced = [];
+    let allOk = true;
+    const ignoreSet = colliding.map(c => c.id);
+    for (const col of colliding) {
+      const restIgnore = ignoreSet.filter(id => id !== col.id);
+      const spot = findFreeSpot(col.id, col.w, col.h, col.x, col.y, state, restIgnore);
+      if (!spot) { allOk = false; break; }
+      setBlockTransform(col, spot.x, spot.y, col.w, col.h, col.rot);
+      displaced.push(col.code);
+    }
+
+    if (!allOk) {
+      setBlockTransform(b, oldState.x, oldState.y, oldState.w, oldState.h, oldState.rot);
+      colliding.forEach(c => setBlockTransform(c, c.x, c.y, c.w, c.h, c.rot));
+      return { ok: false, msg: 'Sàn quá chật, không đủ chỗ trống để phóng to khối này!' };
+    }
+
+    state.layout.manualArranged = true;
+    redrawSmartWalkways(state);
+    computeLayoutEfficiency(state);
+    syncCargoVisualItems(state);
+    Snd().playTap();
+    saveGame();
+    notify();
+    return { ok: true, w: nw, h: nh, displaced };
   }
 
   function computeLayoutEfficiency(s = state) {
@@ -3185,7 +3269,7 @@ window.HTEngine = (() => {
         return { ok: true };
       }
 
-      // --- MẶT BẰNG, NỚI SÀN (0,25TR/Ô), CHẠY THỬ 2 NGÀY, HƯỚNG DẪN ---
+      // --- MẶT BẰNG, NỚI / THU NHỎ SÀN, DỜI CỔNG 4 CẠNH, CHẠY THỬ 2 NGÀY, HƯỚNG DẪN ---
       case 'EXPAND_AXIS': {
         const axis = payload.axis === 'rows' ? 'rows' : 'cols';
         if (axis === 'cols' && state.layout.cols >= 24) return { ok: false, msg: 'Chiều ngang đã đạt tối đa 24 ô!' };
@@ -3204,12 +3288,76 @@ window.HTEngine = (() => {
         return { ok: true };
       }
 
+      case 'SHRINK_AXIS': {
+        const axis = payload.axis === 'rows' ? 'rows' : 'cols';
+        const minCols = 10, minRows = 8;
+        if (axis === 'cols' && state.layout.cols <= minCols) return { ok: false, msg: `Chiều ngang tối thiểu là ${minCols} ô!` };
+        if (axis === 'rows' && state.layout.rows <= minRows) return { ok: false, msg: `Chiều dọc tối thiểu là ${minRows} ô!` };
+
+        const oldCols = state.layout.cols;
+        const oldRows = state.layout.rows;
+        const newCols = axis === 'cols' ? oldCols - 1 : oldCols;
+        const newRows = axis === 'rows' ? oldRows - 1 : oldRows;
+
+        const blocks = getLayoutBlocks(state);
+        const snapshot = blocks.map(b => ({ blk: b, x: b.x, y: b.y, w: b.w, h: b.h, rot: b.rot }));
+        const protruding = blocks.filter(b => b.x + b.w > newCols || b.y + b.h > newRows);
+
+        state.layout.cols = newCols;
+        state.layout.rows = newRows;
+
+        const pushed = [];
+        let allOk = true;
+        const ignoreIds = protruding.map(b => b.id);
+        for (const pBlk of protruding) {
+          const restIgnore = ignoreIds.filter(id => id !== pBlk.id);
+          const prefX = clamp(pBlk.x, 0, Math.max(0, newCols - pBlk.w));
+          const prefY = clamp(pBlk.y, 0, Math.max(0, newRows - pBlk.h));
+          const spot = findFreeSpot(pBlk.id, pBlk.w, pBlk.h, prefX, prefY, state, restIgnore);
+          if (!spot) { allOk = false; break; }
+          setBlockTransform(pBlk, spot.x, spot.y, pBlk.w, pBlk.h, pBlk.rot);
+          pushed.push(pBlk.code);
+        }
+
+        if (!allOk) {
+          state.layout.cols = oldCols;
+          state.layout.rows = oldRows;
+          snapshot.forEach(s0 => setBlockTransform(s0.blk, s0.x, s0.y, s0.w, s0.h, s0.rot));
+          return { ok: false, msg: 'Sàn quá chật, không đủ ô trống bên trong để đẩy máy vào khi thu nhỏ!' };
+        }
+
+        // Tự kẹp lại 2 Cổng theo mép sàn mới
+        ['in', 'out'].forEach(k => {
+          const g = state.layout.gates[k];
+          if (!g) return;
+          const maxP = (g.wall === 'top' || g.wall === 'bottom') ? Math.max(0, newCols - 2) : Math.max(0, newRows - 2);
+          g.pos = clamp(g.pos, 0, maxP);
+        });
+        state.layout.manualArranged = true;
+        redrawSmartWalkways(state);
+        computeLayoutEfficiency(state);
+        syncCargoVisualItems(state);
+        Snd().playTap();
+        saveGame(); notify();
+        return { ok: true, cols: newCols, rows: newRows, pushed };
+      }
+
       case 'MOVE_GATE': {
         const gKey = payload.gateKey === 'out' ? 'out' : 'in';
-        const maxPos = gKey === 'in' ? state.layout.cols - 3 : state.layout.rows - 3;
-        state.layout.gates[gKey].pos = clamp(Number(payload.pos), 1, Math.max(1, maxPos));
+        const otherKey = gKey === 'in' ? 'out' : 'in';
+        const curG = state.layout.gates[gKey] || { wall: gKey === 'in' ? 'top' : 'left', pos: 2 };
+        const wall = ['top', 'bottom', 'left', 'right'].includes(payload.wall) ? payload.wall : curG.wall;
+        const maxPos = (wall === 'top' || wall === 'bottom') ? Math.max(0, state.layout.cols - 2) : Math.max(0, state.layout.rows - 2);
+        const pos = clamp(Number(payload.pos), 0, maxPos);
+
+        // Không cho 2 cổng đè lên nhau nếu cùng 1 cạnh
+        const other = state.layout.gates[otherKey];
+        if (other && other.wall === wall && Math.abs(other.pos - pos) < 2) {
+          return { ok: false, msg: 'Hai cổng không thể đặt đè lên nhau! Hãy chọn ô cách cổng kia ít nhất 2 ô.' };
+        }
+        state.layout.gates[gKey] = { wall, pos };
         Snd().playTap(); saveGame(); notify();
-        return { ok: true };
+        return { ok: true, wall, pos };
       }
 
       case 'TOGGLE_BUBBLES': {
@@ -3265,19 +3413,34 @@ window.HTEngine = (() => {
   }
 
   function rotateBlock(blockId) {
-    const b = getLayoutBlocks(state).find(x => x.id === blockId);
+    const blocks = getLayoutBlocks(state);
+    const b = blocks.find(x => x.id === blockId);
     if (!b) return { ok: false };
-    const spot = findFreeSpot(blockId, b.h, b.w, b.x, b.y, state);
-    if (!spot) return { ok: false, msg: 'Không đủ chỗ trống để xoay 90°!' };
-    if (b.rack) {
-      const r = state.racks.find(x => x.id === blockId);
-      if (r) { r.x = spot.x; r.y = spot.y; r.rot = ((r.rot || 0) + 1) % 2; }
-    } else {
-      state.layout.positions[blockId] = { x: spot.x, y: spot.y, rot: ((b.rot || 0) + 1) % 2 };
+    const nw = b.h, nh = b.w;
+    const nx = clamp(b.x, 0, Math.max(0, state.layout.cols - nw));
+    const ny = clamp(b.y, 0, Math.max(0, state.layout.rows - nh));
+    const colliding = blocks.filter(o => o.id !== blockId && rectsOverlap(nx, ny, nw, nh, o.x, o.y, o.w, o.h));
+
+    const old = { x: b.x, y: b.y, w: b.w, h: b.h, rot: b.rot };
+    setBlockTransform(b, nx, ny, nw, nh, ((b.rot || 0) + 1) % 2);
+
+    let allOk = true;
+    const ignoreSet = colliding.map(c => c.id);
+    for (const col of colliding) {
+      const restIgnore = ignoreSet.filter(id => id !== col.id);
+      const spot = findFreeSpot(col.id, col.w, col.h, col.x, col.y, state, restIgnore);
+      if (!spot) { allOk = false; break; }
+      setBlockTransform(col, spot.x, spot.y, col.w, col.h, col.rot);
+    }
+    if (!allOk) {
+      setBlockTransform(b, old.x, old.y, old.w, old.h, old.rot);
+      colliding.forEach(c => setBlockTransform(c, c.x, c.y, c.w, c.h, c.rot));
+      return { ok: false, msg: 'Không đủ chỗ trống để xoay 90°!' };
     }
     state.layout.manualArranged = true;
     redrawSmartWalkways(state);
     computeLayoutEfficiency(state);
+    syncCargoVisualItems(state);
     Snd().playTap();
     saveGame(); notify();
     return { ok: true };
@@ -3366,7 +3529,14 @@ window.HTEngine = (() => {
   }
 
   function ensureV53State(s) {
-    if (!s || s.version !== 53) return false;
+    if (!s || (s.version !== 53 && s.version !== 54)) return false;
+    // Khi nâng từ bản cũ (v53) lên v54 -> reset sạch bố cục mặc định sang Văn phòng kính 3x2 & cổng 4 cạnh, giữ nguyên tiền/cấp/máy/đơn!
+    if (s.version < 54) {
+      s.version = 54;
+      s.layout = null;
+      buildAutoLayoutForState(s);
+      s.actors = [];
+    }
     if (!Array.isArray(s.actors) || s.actors.length === 0) {
       if (window.HTActors && window.HTActors.initActors) window.HTActors.initActors(s);
     }
@@ -3382,7 +3552,7 @@ window.HTEngine = (() => {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.state || parsed.state.version !== 53) return false;
+      if (!parsed || !parsed.state || (parsed.state.version !== 53 && parsed.state.version !== 54)) return false;
       state = parsed.state;
       orderSeq = parsed.orderSeq || 5301;
       msgSeq = parsed.msgSeq || 1;
@@ -3403,6 +3573,7 @@ window.HTEngine = (() => {
     orderSeq = 5301; msgSeq = 1; loanSeq = 1; cargoSeq = 1;
     fxEvents = [];
     state = createInitialState(startLvl);
+    state.version = 54;
     applyCustomNamesToState(state);
 
     // Tạo sẵn 2-3 đơn khách hỏi đầu ca
@@ -3421,7 +3592,7 @@ window.HTEngine = (() => {
   function importSaveJSON(jsonStr) {
     try {
       const parsed = JSON.parse(jsonStr);
-      if (!parsed || !parsed.state || parsed.state.version !== 53) return false;
+      if (!parsed || !parsed.state || (parsed.state.version !== 53 && parsed.state.version !== 54)) return false;
       state = parsed.state;
       orderSeq = parsed.orderSeq || 5301;
       msgSeq = parsed.msgSeq || 1;
@@ -3444,8 +3615,8 @@ window.HTEngine = (() => {
     tapReportOrder, buyMaterial, buyMissingList, maintainMachine,
     getMachineUpgradeCost, dispatchDeliveryTrip,
     executeRadioAction, resolveEvent, startNextDay,
-    checkMissingMaterials, getLayoutBlocks, canPlaceBlock, moveBlock, rotateBlock,
-    toggleWalkway, autoArrangeLayout, computeLayoutEfficiency,
+    checkMissingMaterials, getLayoutBlocks, canPlaceBlock, moveBlock, resizeBlock, rotateBlock,
+    getGateAnchorTile, toggleWalkway, autoArrangeLayout, computeLayoutEfficiency,
     exportLayoutCode, importLayoutCode,
     getWarehouseCapacity, getWorkforceSummary, getEffectiveMachineWorkers,
     getBottleneck, getExamRequirementStatus, runTwoDayComparison,
