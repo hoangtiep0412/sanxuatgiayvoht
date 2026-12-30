@@ -2,6 +2,7 @@
 import { getEmDashCollection, getTaxonomyTermsWithCacheHint, getTermsForEntries } from "emdash";
 import Base from "../layouts/Base.astro";
 import TheBai from "../components/TheBai.astro";
+import { CAC_BAI_GAME, LINK_CHOI_GAME_25D } from "../du-lieu/bai-game-25d";
 import { ngayMay, type Bai } from "../utils/bai";
 
 const [terms, baiKQ] = await Promise.all([
@@ -66,5 +67,25 @@ const chuaXep = bai.filter((b) => thuoc(b).length === 0);
 				</section>
 			)
 		}
+		<section id="huong-dan-game">
+			<h2>Game Vào Ca Xưởng In 2.5D &amp; Hướng dẫn từng màn</h2>
+			<p style="margin-bottom:20px;">
+				<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Chơi ngay Xưởng in 2.5D</a>
+			</p>
+			<div class="luoi-bai">
+				{
+					CAC_BAI_GAME.map((b) => (
+						<article class="the-bai the-game">
+							<div class="dai-the-game" style={`background:${b.mauThe}`}>
+								<span>{b.nhanMan}</span>
+							</div>
+							<h3><a href={`/huong-dan-game/${b.slug}`}>{b.tieuDe}</a></h3>
+							<p>{b.moTa}</p>
+							<div class="thong-tin">Đọc khoảng {b.phutDoc} phút</div>
+						</article>
+					))
+				}
+			</div>
+		</section>
 	</main>
 </Base>

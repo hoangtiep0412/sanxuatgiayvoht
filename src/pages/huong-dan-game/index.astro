@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CAC_BAI_GAME, LINK_CHOI_GAME_25D } from "../../du-lieu/bai-game-25d";
+
+const baiGioiThieu = CAC_BAI_GAME.filter((b) => b.nhom === "gioi-thieu");
+const baiTungMan = CAC_BAI_GAME.filter((b) => b.nhom === "huong-dan-man");
+---
+
+<Base
+	title="Cẩm nang & Hướng dẫn chơi Game Xưởng in 2.5D"
+	description="Loạt bài giới thiệu từng tính năng và hướng dẫn chi tiết cách vượt qua 6 cấp xưởng trong game mô phỏng Vào Ca Xưởng In 2.5D (v5.3)."
+>
+	<main class="khung trang">
+		<div class="duong-dan"><a href="/">Trang chủ</a> / Hướng dẫn game 2.5D</div>
+
+		<section class="hop-game-dau">
+			<span class="nhan-nho">Trò chơi mô phỏng 2.5D · Chơi ngay trên điện thoại &amp; máy tính</span>
+			<h1>Vào Ca Xưởng In 2.5D</h1>
+			<p>
+				Tự tay điều hành nhà máy in từ Tiệm in nhỏ đến Thương hiệu Vở Quốc Dân: 4 vai chơi có AI hỗ trợ,
+				công nhân &amp; xe nâng chở hàng thật trên sàn, sơ đồ 2D tự nhường chỗ và đối chiếu sổ tay vs chạm điện thoại.
+			</p>
+			<div class="nhom-nut">
+				<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Chơi ngay Xưởng in 2.5D</a>
+				<a class="nut nut-phu" href="#huong-dan-tung-man">Xem hướng dẫn 6 cấp xưởng ↓</a>
+			</div>
+		</section>
+
+		<section id="gioi-thieu-tinh-nang">
+			<h2>Giới thiệu từng phần trong game</h2>
+			<div class="luoi-bai">
+				{
+					baiGioiThieu.map((b) => (
+						<article class="the-bai the-game">
+							<div class="dai-the-game" style={`background:${b.mauThe}`}>
+								<span>{b.nhanMan}</span>
+							</div>
+							<h3><a href={`/huong-dan-game/${b.slug}`}>{b.tieuDe}</a></h3>
+							<p>{b.moTa}</p>
+							<div class="thong-tin">Đọc khoảng {b.phutDoc} phút</div>
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<section id="huong-dan-tung-man">
+			<h2>Hướng dẫn chơi từng màn (Cấp 1 → Cấp 6)</h2>
+			<div class="luoi-bai">
+				{
+					baiTungMan.map((b) => (
+						<article class="the-bai the-game">
+							<div class="dai-the-game" style={`background:${b.mauThe}`}>
+								<span>{b.nhanMan}</span>
+							</div>
+							<h3><a href={`/huong-dan-game/${b.slug}`}>{b.tieuDe}</a></h3>
+							<p>{b.moTa}</p>
+							<div class="thong-tin">Đọc khoảng {b.phutDoc} phút</div>
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="hop-game-cuoi">
+			<h2>Sẵn sàng vào ca?</h2>
+			<p>Chơi trực tiếp ngay trên trình duyệt — không cần tải app, tự lưu tiến trình và có mã chuyển xưởng sang điện thoại khác.</p>
+			<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Mở Xưởng in 2.5D chơi ngay</a>
+		</section>
+	</main>
+</Base>

@@ -90,10 +90,13 @@ const hienTai = (link: string) => (duongDan === link ? "page" : undefined);
 						<div>
 							<a href="/bai-viet#in-offset">In offset</a>
 							<a href="/bai-viet#lam-vo">Làm vở</a>
-							<a href="/game/vao-ca-xuong-in/index.html">Trò chơi xưởng in</a>
+							<a href="/game/xuong-in-25d/index.html">Game Xưởng in 2.5D</a>
+							<a href="/game/vao-ca-xuong-in/index.html">Trò chơi xưởng in (bản cũ)</a>
 						</div>
 					</details>
 					<a href="/bai-viet#kien-thuc">Kiến thức</a>
+					<a href="/huong-dan-game" aria-current={duongDan.startsWith("/huong-dan-game") ? "page" : undefined}>Hướng dẫn</a>
+					<a class="menu-nut-game" href="/game/xuong-in-25d/index.html">▶ Chơi game</a>
 					<a href="/gioi-thieu" aria-current={hienTai("/gioi-thieu")}>Giới thiệu</a>
 				</nav>
 				<button class="nut-nen" type="button">Nền tối</button>
@@ -106,7 +109,11 @@ const hienTai = (link: string) => (duongDan === link ? "page" : undefined);
 		<footer class="chan-trang">
 			<div class="khung">
 				<p>{tenWeb}. {moTaWeb}.</p>
-				<p><a href="/gioi-thieu">Về blog này</a></p>
+				<p class="chan-trang-links">
+					<a class="chan-nut-game" href="/game/xuong-in-25d/index.html">▶ Chơi game Xưởng in 2.5D</a>
+					<a href="/huong-dan-game">Hướng dẫn từng màn</a>
+					<a href="/gioi-thieu">Về blog này</a>
+				</p>
 			</div>
 		</footer>
 		<EmDashBodyEnd page={pageCtx} />

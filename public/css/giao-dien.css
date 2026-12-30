@@ -111,7 +111,7 @@ a:focus-visible, button:focus-visible {
   display: flex;             /* xếp các phần tử thành một hàng ngang */
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 28px;
+  gap: 4px 18px;
   padding: 12px 20px;
   background: var(--mau-khung);
   border-radius: var(--bo-goc);
@@ -129,7 +129,7 @@ a:focus-visible, button:focus-visible {
 .ten-web strong { display: block; color: var(--mau-nhan); font-family: var(--chu-tieu-de); font-size: 1.3rem; font-weight: 700; }
 .ten-web span { display: block; color: var(--mau-chu-phu); font-size: 0.83rem; }
 
-.menu { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .menu a {
   padding: 8px 0;
   color: var(--mau-chu);
@@ -383,3 +383,112 @@ a:focus-visible, button:focus-visible {
 .bang-so table { width: 100%; border-collapse: collapse; background: var(--mau-khung); }
 .bang-so th, .bang-so td { padding: .55em .8em; border: 1px solid var(--mau-vien); text-align: right; }
 .bang-so th:first-child, .bang-so td:first-child { text-align: left; }
+
+/* ---------- 12. GAME XƯỞNG IN 2.5D & LOẠT BÀI HƯỚNG DẪN ---------- */
+.menu a.menu-nut-game {
+  padding: 6px 14px;
+  background: #e11d48;
+  color: #ffffff;
+  border-radius: 99px;
+  align-self: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+}
+.menu a.menu-nut-game:hover {
+  background: #be123c;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.nhom-nut { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.giua-nut { justify-content: center; }
+.mo-ta-giua { max-width: 40em; margin: 0 auto 24px; text-align: center; color: var(--mau-chu-phu); }
+
+.nut-choi {
+  background: #e11d48;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.3);
+}
+.nut-choi:hover { background: #be123c; color: #ffffff; }
+
+.nut-phu {
+  background: var(--mau-dao);
+  color: var(--mau-nhan);
+}
+.nut-phu:hover { background: var(--mau-ghi-nho); color: var(--mau-chu); }
+
+.nhan-nho {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  background: var(--mau-ghi-nho);
+  color: var(--mau-chu);
+  border-radius: 99px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.hop-game-dau {
+  margin: 12px 0 36px;
+  padding: 32px;
+  background: var(--mau-khung);
+  border: 2px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+  box-shadow: var(--bong);
+}
+.hop-game-dau p { max-width: 44em; }
+
+.hop-game-cuoi {
+  margin: 40px 0 12px;
+  padding: 28px 30px;
+  background: var(--mau-dao);
+  border-radius: var(--bo-goc);
+  text-align: center;
+}
+.hop-game-cuoi h2, .hop-game-cuoi h3 { margin-top: 0; color: var(--mau-nhan); }
+.hop-game-cuoi p { max-width: 38em; margin: 0 auto 18px; }
+
+.the-game { border: 1px solid var(--mau-vien); }
+.dai-the-game {
+  padding: 14px 24px;
+  color: #2b2553;
+  font-family: var(--chu-tieu-de);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.dieu-huong-bai {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mau-vien);
+  font-weight: 700;
+}
+
+.chan-trang-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.chan-nut-game {
+  display: inline-block;
+  padding: 6px 16px;
+  background: #ffc83d;
+  color: #2b2553 !important;
+  border-radius: 99px;
+  font-family: var(--chu-tieu-de);
+  font-weight: 700;
+  text-decoration: none;
+}
+.chan-nut-game:hover { background: #ffd86b; text-decoration: none; }
+
+@media (max-width: 640px) {
+  .hop-game-dau, .hop-game-cuoi { padding: 22px 18px; }
+  .menu a.menu-nut-game { padding: 4px 10px; font-size: 0.85rem; }
+  .dai-the-game { padding: 12px 18px; }
+}
+

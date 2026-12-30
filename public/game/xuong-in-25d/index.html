@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090e1a" />
+  <title>Vào Ca Xưởng In 2.5D (v5.3) — Mô Phỏng Nhà Máy In &amp; Thương Hiệu Vở</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EPM%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=5.3" />
+</head>
+<body>
+  <!-- THANH ĐỈNH (DÙNG CHUNG DESKTOP & MOBILE GỌN GÀNG) -->
+  <header class="top-hud" id="top-hud">
+    <div class="hud-left">
+      <div class="brand-badge">PM</div>
+      <div class="hud-identity">
+        <div class="hud-title-row">
+          <strong id="hud-factory-name">Xưởng In PrintMaster</strong>
+          <span class="level-badge" id="hud-level-badge">Cấp 1 · Tiệm in nhỏ</span>
+        </div>
+        <div class="hud-sub-row">
+          <span id="hud-clock">T5 · Ngày 1 · 07:00</span>
+          <span class="hud-dot">·</span>
+          <strong class="money" id="hud-cash">40 tr</strong>
+          <span class="hud-dot">·</span>
+          <span class="rep" id="hud-rep">UT 52</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="speed-pill" id="speed-pill">
+        <button class="spd-btn" data-speed="0" title="Tạm dừng">⏸</button>
+        <button class="spd-btn active" data-speed="1" title="Tốc độ 1x">1x</button>
+        <button class="spd-btn" data-speed="2" title="Tốc độ 2x">2x</button>
+        <button class="spd-btn" data-speed="5" title="Tốc độ 5x">5x</button>
+      </div>
+      <button class="icon-btn" id="btn-open-settings" title="Cài đặt · Máy quay · Sơ đồ 2D · Âm thanh">⚙️</button>
+    </div>
+  </header>
+
+  <!-- GÓC TRÊN TRÁI: Ô NHẮC VIỆC KẾ TIẾP ĐỂ LÊN CẤP (ĐỦ ĐIỀU KIỆN CHUYỂN MÀU HỒNG -> BẤM ĐI THI!) -->
+  <div class="next-goal-float" id="next-goal-float">
+    <button class="goal-pill" id="btn-next-level-pill">🎯 Việc lên cấp...</button>
+    <button class="alert-pill hidden" id="btn-quick-alert-pill"></button>
+  </div>
+
+  <!-- HƯỚNG DẪN 8 BƯỚC CHO CẤP 1 (HIỆN GỌN, 3 BƯỚC ĐẦU TẠM DỪNG THỜI GIAN) -->
+  <div class="tutorial-banner hidden" id="tutorial-banner">
+    <div class="tut-content">
+      <span class="tut-step" id="tut-step-tag">Bước 1/8</span>
+      <strong id="tut-title">Hướng dẫn</strong>
+      <p id="tut-text"></p>
+    </div>
+    <div class="tut-actions">
+      <button class="btn primary" id="btn-tut-next">Tiếp theo →</button>
+      <button class="btn secondary" id="btn-tut-skip">Bỏ qua</button>
+    </div>
+  </div>
+
+  <!-- CHẾ ĐỘ NGẮM XƯỞNG TOÀN MÀN HÌNH (ZEN MODE) -->
+  <div class="zen-topbar hidden" id="zen-topbar">
+    <button class="zen-exit-btn" id="btn-exit-zen">👁️ Hiện giao diện</button>
+    <div class="speed-pill">
+      <button class="spd-btn" data-speed="0">⏸</button>
+      <button class="spd-btn active" data-speed="1">1x</button>
+      <button class="spd-btn" data-speed="2">2x</button>
+      <button class="spd-btn" data-speed="5">5x</button>
+    </div>
+  </div>
+
+  <!-- KHÔNG GIAN CHÍNH: SÂN KHẤU XƯỞNG 2.5D + BẢNG CÔNG VIỆC 5 THẺ (BÊN PHẢI Ở DESKTOP / TRƯỢT ĐÁY Ở ĐIỆN THOẠI) -->
+  <main class="main-layout" id="main-layout">
+    <!-- SÂN KHẤU NHÀ XƯỞNG 2.5D / SƠ ĐỒ 2D -->
+    <section class="factory-stage" id="factory-stage">
+      <canvas id="factory-canvas"></canvas>
+
+      <!-- CỤM NÚT GÓC PHẢI SÀN XƯỞNG (MÁY QUAY, NGẮM XƯỞNG, SƠ ĐỒ 2D, CĂN GIỮA) -->
+      <div class="stage-watch-rail" id="stage-watch-rail">
+        <button class="rail-btn" id="btn-cycle-cam" title="Đổi chế độ Máy quay tự động">🎥</button>
+        <button class="rail-btn" id="btn-enter-zen" title="Chế độ Ngắm xưởng toàn màn hình">👁️</button>
+        <button class="rail-btn" id="btn-reset-cam" title="Căn giữa toàn xưởng">🎯</button>
+        <button class="rail-btn active" id="btn-toggle-bubbles" title="Bật/tắt lời nói công nhân">💬</button>
+        <button class="rail-btn" id="btn-toggle-2d-map" title="Mở Sơ đồ sắp xưởng 2D từ trên xuống">📐</button>
+      </div>
+
+      <!-- THANH CÔNG CỤ NỔI KHI MỞ SƠ ĐỒ SẮP XƯỞNG 2D TOP-DOWN -->
+      <div class="map-edit-dock hidden" id="map-edit-dock">
+        <button class="btn active-tool" data-edit-tool="move">✋ Kéo máy</button>
+        <button class="btn" id="btn-rotate-block">🔄 Xoay 90°</button>
+        <button class="btn" data-edit-tool="walkway">🚧 Vẽ lối đi</button>
+        <button class="btn" id="btn-buy-buffer-rack" title="Đặt Kệ lẻ bán thành phẩm cạnh máy (1tr, gỡ hoàn tiền)">🟦 +Kệ lẻ (1tr)</button>
+        <button class="btn success" id="btn-expand-cols" title="Nới sàn chiều ngang (0,25tr/ô)">↔️ +Ngang</button>
+        <button class="btn success" id="btn-expand-rows" title="Nới sàn chiều dọc (0,25tr/ô)">↕️ +Dọc</button>
+        <button class="btn secondary" id="btn-move-gate-in">🚪 Cổng Nhập</button>
+        <button class="btn secondary" id="btn-move-gate-out">🚪 Cổng Xuất</button>
+        <button class="btn secondary" id="btn-auto-layout" title="Giao lại cho xưởng tự xếp theo dây chuyền">✨ Tự xếp lại</button>
+        <button class="btn warn" id="btn-close-2d-map">✅ Xong sơ đồ</button>
+      </div>
+
+      <!-- THẺ NỔI CHI TIẾT KHI CHẠM NGƯỜI / KIỆN HÀNG / MÁY / CỔNG / XE TRÊN XƯỞNG -->
+      <div class="floating-inspector hidden" id="dept-inspector"></div>
+    </section>
+
+    <!-- BẢNG CÔNG VIỆC 5 THẺ (TRÊN DESKTOP HIỆN CỐ ĐỊNH BÊN PHẢI; TRÊN ĐIỆN THOẠI ẤN THẺ ĐÁY MỚI TRƯỢT LÊN, KÉO XƯỞNG TỰ ẨN!) -->
+    <aside class="work-drawer" id="work-drawer">
+      <div class="drawer-drag-handle" id="drawer-drag-handle"></div>
+
+      <!-- HÀNG CHỌN NHANH 4 VAI CHƠI (AI TỰ ĐỘNG LO 3 VAI CÒN LẠI) -->
+      <div class="drawer-role-bar">
+        <div class="role-pills">
+          <button class="role-chip active" data-role="manager">👔 Quản lý</button>
+          <button class="role-chip" data-role="leader">🦺 Tổ trưởng</button>
+          <button class="role-chip" data-role="operator">🔧 Thợ máy</button>
+          <button class="role-chip" data-role="logistics">🚚 Kho, giao</button>
+        </div>
+        <button class="drawer-close-mob" id="btn-close-drawer" aria-label="Ẩn bảng để xem xưởng">✕</button>
+      </div>
+
+      <!-- TAB BAR DESKTOP (ĐỒNG BỘ VỚI 5 THẺ ĐÁY TRÊN ĐIỆN THOẠI) -->
+      <div class="desktop-five-tabs">
+        <button class="d5-tab active" data-main-tab="work">💼 Việc</button>
+        <button class="d5-tab" data-main-tab="schedule">📋 Lịch đơn</button>
+        <button class="d5-tab" data-main-tab="machines">⚙️ Tổ máy</button>
+        <button class="d5-tab" data-main-tab="goals">🎯 Mục tiêu</button>
+        <button class="d5-tab" data-main-tab="metrics">📊 Số liệu</button>
+      </div>
+
+      <!-- NỘI DUNG ĐỘNG CỦA THẺ ĐANG CHỌN -->
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </main>
+
+  <!-- 5 THẺ ĐÁY CHUẨN ĐIỆN THOẠI v5.3 (CHẠM THẺ ĐANG MỞ HOẶC KÉO XƯỞNG ĐỂ THU GỌN NGẮM XƯỞNG 100%) -->
+  <nav class="bottom-five-nav" id="bottom-five-nav">
+    <button class="b5-tab" data-main-tab="work">
+      <span class="b5-ico">💼<span class="b5-badge hidden" id="badge-tab-work">0</span></span>
+      <span class="b5-lbl">Việc</span>
+    </button>
+    <button class="b5-tab" data-main-tab="schedule">
+      <span class="b5-ico">📋<span class="b5-badge hidden" id="badge-tab-schedule">0</span></span>
+      <span class="b5-lbl">Lịch đơn</span>
+    </button>
+    <button class="b5-tab" data-main-tab="machines">
+      <span class="b5-ico">⚙️<span class="b5-badge danger hidden" id="badge-tab-machines">!</span></span>
+      <span class="b5-lbl">Tổ máy</span>
+    </button>
+    <button class="b5-tab" data-main-tab="goals">
+      <span class="b5-ico">🎯<span class="b5-badge pink hidden" id="badge-tab-goals">Thi</span></span>
+      <span class="b5-lbl">Mục tiêu</span>
+    </button>
+    <button class="b5-tab" data-main-tab="metrics">
+      <span class="b5-ico">📊</span>
+      <span class="b5-lbl">Số liệu</span>
+    </button>
+  </nav>
+
+  <!-- MODAL CÀI ĐẶT (4 KIỂU MÁY QUAY, SƠ ĐỒ 2D, ÂM THANH TỪNG KÊNH, SỐ MÁY, ĐỔI TÊN & VÁN MỚI) -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-box large">
+      <div class="modal-header">
+        <h2>⚙️ Cài Đặt Xưởng · Máy Quay · Âm Thanh · Số Máy</h2>
+        <button class="close-btn" id="settings-modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="settings-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL TÌNH HUỐNG BẤT NGỜ (THUỘC VAI ĐANG CẦM -> DỪNG THỜI GIAN CHỜ QUYẾT ĐỊNH) -->
+  <div class="modal-backdrop hidden" id="event-modal">
+    <div class="modal-box event-box">
+      <div class="event-tag" id="event-sender">Tình huống bất ngờ</div>
+      <h2 id="event-title">Tình huống nhà xưởng</h2>
+      <p class="event-desc" id="event-desc"></p>
+      <div class="event-choices" id="event-choices"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỐT CA CUỐI NGÀY -->
+  <div class="modal-backdrop hidden" id="summary-modal">
+    <div class="modal-box large">
+      <div class="modal-header">
+        <h2 id="summary-title">📋 Báo Cáo Chốt Ca Cuối Ngày</h2>
+      </div>
+      <div class="modal-body" id="summary-body"></div>
+      <div class="modal-footer">
+        <button class="btn primary big" id="btn-next-day">☀️ Vào ca ngày mới →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TỔNG KẾT NĂM (12 THÁNG) & CẢNH BÁO KIỆT VỐN (GOM NỢ vs CHƠI LẠI) -->
+  <div class="modal-backdrop hidden" id="special-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="special-modal-title">Tổng kết</h2>
+      </div>
+      <div class="modal-body" id="special-modal-body"></div>
+      <div class="modal-footer" id="special-modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH CHÀO: TIẾP TỤC HOẶC BẮT ĐẦU TỪ BẤT KỲ CẤP NÀO (CẤP 1..6 CHUẨN v5.3) -->
+  <div class="modal-backdrop" id="welcome-modal">
+    <div class="modal-box welcome-box">
+      <div class="welcome-head">
+        <div class="brand-badge big">PM</div>
+        <div>
+          <h1>Vào Ca Xưởng In 2.5D <span class="ver-pill">v5.3</span></h1>
+          <p>Điều hành từ <strong>Tiệm in nhỏ</strong> tới <strong>Thương hiệu Vở Quốc Dân</strong> — 4 vai chơi AI hỗ trợ, vận chuyển thật trên sàn 2.5D, thiết kế bởi <strong>Hoàng Trọng Tiệp</strong>.</p>
+        </div>
+      </div>
+
+      <div class="welcome-resume hidden" id="welcome-resume-box">
+        <button class="btn success big full" id="btn-resume-save">▶ Tiếp tục xưởng đang chơi (Tự động lưu)</button>
+      </div>
+
+      <div class="welcome-sub-title">Chọn cấp xuất phát cho ván mới (Cấp 1 có hướng dẫn 8 bước):</div>
+      <div class="level-start-grid" id="welcome-level-grid">
+        <button class="lvl-card recommended" data-start-level="1">
+          <span class="lvl-tag">CẤP 1 · KHUYÊN CHƠI</span>
+          <strong>🏪 Tiệm in nhỏ</strong>
+          <span>Quỹ 40 triệu · Hướng dẫn 8 bước · In nhanh &amp; Sổ tay</span>
+        </button>
+        <button class="lvl-card" data-start-level="2">
+          <span class="lvl-tag">CẤP 2</span>
+          <strong>🏠 Xưởng gia đình</strong>
+          <span>Quỹ 80 triệu · Mở Ra kẽm, Cắt lô, In 2M &amp; Tổ vận chuyển</span>
+        </button>
+        <button class="lvl-card" data-start-level="3">
+          <span class="lvl-tag">CẤP 3</span>
+          <strong>📚 Xưởng vở</strong>
+          <span>Quỹ 160 triệu · In 4 màu, Dây chuyền vở &amp; Mùa vụ</span>
+        </button>
+        <button class="lvl-card" data-start-level="4">
+          <span class="lvl-tag">CẤP 4</span>
+          <strong>🏭 Nhà in offset</strong>
+          <span>Quỹ 220 triệu · Đủ Cán màng, Bế, Ép keo, Lò xo &amp; 10 mặt hàng</span>
+        </button>
+        <button class="lvl-card" data-start-level="5">
+          <span class="lvl-tag">CẤP 5</span>
+          <strong>⚡ Nhà máy lớn</strong>
+          <span>Quỹ 600 triệu · Đầu tư Máy số 2, Xe 12 kiện &amp; Ca đêm</span>
+        </button>
+        <button class="lvl-card" data-start-level="6">
+          <span class="lvl-tag">CẤP 6</span>
+          <strong>👑 Thương hiệu vở</strong>
+          <span>Quỹ 800 triệu · Tự ra mẫu vở nhà mình &amp; đua Vở quốc dân</span>
+        </button>
+      </div>
+
+      <div class="welcome-foot">
+        <span>✅ Lưu tự động &amp; có Mã chuỗi mang sang điện thoại khác</span>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="/huong-dan-game" style="color:#fbbf24;text-decoration:none;font-weight:700;">📖 Hướng dẫn từng màn</a>
+          <a href="/" style="color:#38bdf8;text-decoration:none;font-weight:700;">← Về Sản xuất giấy vở HT</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO NHANH -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/sound.js?v=5.3"></script>
+  <script src="js/data.js?v=5.3"></script>
+  <script src="js/actors.js?v=5.3"></script>
+  <script src="js/engine.js?v=5.3"></script>
+  <script src="js/canvas.js?v=5.3"></script>
+  <script src="js/ui.js?v=5.3"></script>
+</body>
+</html>

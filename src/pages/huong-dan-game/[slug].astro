@@ -1,0 +1,112 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CAC_BAI_GAME, LINK_CHOI_GAME_25D, timBaiGame } from "../../du-lieu/bai-game-25d";
+
+const slug = Astro.params.slug ?? "";
+const bai = timBaiGame(slug);
+if (!bai) return Astro.rewrite("/404");
+
+const viTri = CAC_BAI_GAME.findIndex((b) => b.slug === bai.slug);
+const baiTruoc = viTri > 0 ? CAC_BAI_GAME[viTri - 1] : null;
+const baiSau = viTri >= 0 && viTri < CAC_BAI_GAME.length - 1 ? CAC_BAI_GAME[viTri + 1] : null;
+const docTiep = CAC_BAI_GAME.filter((b) => b.slug !== bai.slug).slice(
+	Math.max(0, viTri - 1),
+	Math.max(0, viTri - 1) + 2,
+);
+---
+
+<Base
+	title={bai.tieuDe}
+	description={bai.moTa}
+	type="article"
+>
+	<main class="khung trang">
+		<div class="duong-dan">
+			<a href="/">Trang chủ</a> / <a href="/huong-dan-game">Hướng dẫn game 2.5D</a> / {bai.nhanMan}
+		</div>
+
+		<div class="dau-bai">
+			<span class="nhan-nho">{bai.nhanNhom} · {bai.nhanMan}</span>
+			<h1>{bai.tieuDe}</h1>
+			<p class="mo-ta">{bai.moTa}</p>
+			<div class="thong-tin">HT design, đọc khoảng {bai.phutDoc} phút</div>
+			<div class="nhom-nut" style="margin-top:20px;margin-bottom:28px;">
+				<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Vào chơi ngay Xưởng in 2.5D</a>
+				<a class="nut nut-phu" href="/huong-dan-game">Danh sách 8 bài hướng dẫn</a>
+			</div>
+		</div>
+
+		<div class="hai-cot">
+			<article class="bai">
+				{
+					bai.muc.map((m) => (
+						<section>
+							<h2 id={m.id}>{m.tieuDe}</h2>
+							{m.doan.map((d) => <p>{d}</p>)}
+							{m.danhSach && (
+								<ul>
+									{m.danhSach.map((dong) => <li>{dong}</li>)}
+								</ul>
+							)}
+							{m.bang && (
+								<div class="khung-bang">
+									<table>
+										<thead>
+											<tr>{m.bang.cot.map((c) => <th>{c}</th>)}</tr>
+										</thead>
+										<tbody>
+											{m.bang.hang.map((h) => (
+												<tr>{h.map((o) => <td>{o}</td>)}</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							)}
+							{m.ghiNho && <div class="ghi-nho"><p>{m.ghiNho}</p></div>}
+						</section>
+					))
+				}
+
+				<div class="hop-game-cuoi">
+					<h3>Thực hành ngay trong Xưởng in 2.5D</h3>
+					<p>Áp dụng ngay mẹo vừa đọc vào xưởng của bạn — chơi miễn phí trên trình duyệt điện thoại và máy tính.</p>
+					<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Chơi ngay Xưởng in 2.5D</a>
+				</div>
+
+				<nav class="dieu-huong-bai" aria-label="Bài trước và bài sau">
+					{baiTruoc ? <a href={`/huong-dan-game/${baiTruoc.slug}`}>← {baiTruoc.nhanMan}: {baiTruoc.tieuDe}</a> : <span />}
+					{baiSau && <a href={`/huong-dan-game/${baiSau.slug}`}>{baiSau.nhanMan}: {baiSau.tieuDe} →</a>}
+				</nav>
+			</article>
+
+			<aside class="muc-luc" aria-label="Mục lục bài viết">
+				<strong>Trong bài này</strong>
+				<ol>
+					{bai.muc.map((m) => <li><a href={`#${m.id}`}>{m.tieuDe}</a></li>)}
+				</ol>
+				<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--mau-vien);">
+					<a class="nut nut-choi" style="display:block;text-align:center;font-size:0.98rem;padding:10px 16px;" href={LINK_CHOI_GAME_25D}>▶ Chơi game 2.5D</a>
+				</div>
+			</aside>
+		</div>
+
+		{
+			docTiep.length > 0 && (
+				<section style="margin-top:56px;">
+					<h2>Đọc tiếp cẩm nang game</h2>
+					<div class="luoi-bai hai-the">
+						{docTiep.map((b) => (
+							<article class="the-bai the-game">
+								<div class="dai-the-game" style={`background:${b.mauThe}`}>
+									<span>{b.nhanMan}</span>
+								</div>
+								<h3><a href={`/huong-dan-game/${b.slug}`}>{b.tieuDe}</a></h3>
+								<p>{b.moTa}</p>
+							</article>
+						))}
+					</div>
+				</section>
+			)
+		}
+	</main>
+</Base>

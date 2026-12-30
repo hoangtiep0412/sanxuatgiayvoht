@@ -3,6 +3,7 @@ import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
 import TheBai from "../components/TheBai.astro";
 import { BAI_DAU_TIEN, CHU_DE, MO_TA_WEB, TEN_WEB } from "../cau-hinh";
+import { CAC_BAI_GAME, LINK_CHOI_GAME_25D } from "../du-lieu/bai-game-25d";
 import { linkBai } from "../utils/bai";
 
 const [baiMoi, baiDau, ...theoChuDe] = await Promise.all([
@@ -25,14 +26,17 @@ if (Astro.cache?.enabled) {
 <Base
 	title={`${TEN_WEB} – ${MO_TA_WEB}`}
 	fullTitle={`${TEN_WEB} – ${MO_TA_WEB}`}
-	description="Giải thích dễ hiểu về in offset và cách làm ra một cuốn vở học sinh: máy in, giấy, đóng gáy, dòng kẻ."
+	description="Giải thích dễ hiểu về in offset và cách làm ra một cuốn vở học sinh: máy in, giấy, đóng gáy, dòng kẻ và trò chơi mô phỏng Xưởng in 2.5D."
 >
 	<main class="trang-chu">
 		<!-- MỞ ĐẦU -->
 		<section class="mo-dau khung">
 			<h1>Cuốn vở được làm ra thế nào?</h1>
 			<p>Từ cuộn giấy, máy in đến đường gáy cuối cùng, kể lại cho người chưa từng bước vào xưởng.</p>
-			<a class="nut" href={baiDau.entry ? linkBai(baiDau.entry) : "/bai-viet"}>Đọc bài đầu tiên</a>
+			<div class="nhom-nut giua-nut">
+				<a class="nut" href={baiDau.entry ? linkBai(baiDau.entry) : "/bai-viet"}>Đọc bài đầu tiên</a>
+				<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Chơi game Xưởng in 2.5D</a>
+			</div>
 			<img src="/hinh/mo-dau.webp" width="1474" height="419" alt="Cuộn giấy, máy in nhỏ, năm cuốn vở nhiều màu, một cuốn vở mở và cốc bút chì" />
 		</section>
 
@@ -70,12 +74,43 @@ if (Astro.cache?.enabled) {
 			</div>
 		</section>
 
-		<!-- VỀ BLOG -->
+		<!-- GAME XƯỞNG IN 2.5D & CẨM NANG HƯỚNG DẪN TỪNG MÀN -->
+		<section class="dai dai-trang" id="choi-game-25d">
+			<div class="khung">
+				<h2 class="nhan-vo">Chơi thử: Vào Ca Xưởng In 2.5D</h2>
+				<p class="mo-ta-giua">
+					Tự tay nhận đơn, điều thợ, xem máy chạy, xe nâng chở hàng trên sàn 2.5D và xây thương hiệu vở từ Cấp 1 đến Cấp 6 — chơi ngay trên điện thoại không cần tải app.
+				</p>
+				<div class="nhom-nut giua-nut" style="margin-bottom:36px;">
+					<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Vào chơi ngay Xưởng in 2.5D</a>
+					<a class="nut nut-phu" href="/huong-dan-game">Xem đủ 8 bài hướng dẫn</a>
+				</div>
+				<div class="luoi-bai">
+					{
+						CAC_BAI_GAME.map((b) => (
+							<article class="the-bai the-game">
+								<div class="dai-the-game" style={`background:${b.mauThe}`}>
+									<span>{b.nhanMan}</span>
+								</div>
+								<h3><a href={`/huong-dan-game/${b.slug}`}>{b.tieuDe}</a></h3>
+								<p>{b.moTa}</p>
+								<div class="thong-tin">Đọc khoảng {b.phutDoc} phút</div>
+							</article>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		<!-- VỀ BLOG & LỐI VÀO GAME CUỐI TRANG -->
 		<section class="dai dai-vang">
 			<div class="khung">
 				<h2>Viết cho người ngoài nghề</h2>
-				<p>Không cần biết gì về in ấn để đọc. Mỗi bài có hình giải thích và danh sách nguồn để bạn kiểm tra lại.</p>
-				<a class="nut" href="/gioi-thieu">Về blog này</a>
+				<p>Không cần biết gì về in ấn để đọc. Mỗi bài có hình giải thích, danh sách nguồn để kiểm tra lại và trò chơi mô phỏng để bạn tự tay vận hành xưởng.</p>
+				<div class="nhom-nut giua-nut">
+					<a class="nut nut-choi" href={LINK_CHOI_GAME_25D}>▶ Chơi ngay Xưởng in 2.5D</a>
+					<a class="nut" href="/gioi-thieu">Về blog này</a>
+				</div>
 			</div>
 		</section>
 	</main>
