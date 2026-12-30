@@ -21,6 +21,13 @@
 5. Chạy `pnpm build`, mở thử trên điện thoại, rồi gộp vào `main`. Cloudflare tự dựng web.
 6. Có lỗi thì hoàn tác commit đó trên `main`, web quay lại bản trước.
 
+## Chỉnh độ khó và độ dài của cấp
+
+- Điều kiện vào thi nằm ở `dk` trong `THI` (`xuong.js`). Tên và cách đếm từng điều kiện ở `DK`.
+- Thêm điều kiện mới thì thêm cả lời chỉ dẫn ở `CACH` và `CONLAI` (`index.html`).
+- Bậc thương hiệu của cấp 6 ở `HIEU`.
+- Nhịp đã thử bằng máy chơi tự động, người chọn đơn cẩn thận và báo bằng chạm: cấp 1 khoảng 1 ngày trong game, cấp 2 khoảng 2, cấp 3 khoảng 9, cấp 4 khoảng 13, cấp 5 khoảng 34. Một ngày là 64 giây ở tốc độ 5x.
+
 ## Không được đổi
 
 - Khoá lưu `vao-ca-xuong-in-5` (xưởng), `vao-ca-xuong-in-thi` (lượt thi), `vao-ca-xuong-in-cai` (cài đặt), `vcxi-ma` (mã người chơi).
