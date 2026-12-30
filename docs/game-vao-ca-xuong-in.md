@@ -1,6 +1,6 @@
 # Game "Vào ca xưởng in"
 
-Địa chỉ: `/game/vao-ca-xuong-in/` · Bảng xếp hạng: `/api/game/diem`
+Địa chỉ: `/game/vao-ca-xuong-in/index.html` (địa chỉ ngắn `/game/vao-ca-xuong-in` tự chuyển tới đây) · Bảng xếp hạng: `/api/game/diem`
 
 ## Các file
 
