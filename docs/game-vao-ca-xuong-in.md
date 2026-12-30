@@ -42,6 +42,17 @@
 - `S.biet['xen>in4']` là số người của máy Cắt xén đã biết đứng In 4 màu. `S.hoc` là những người đang học. Người đang học không bị rút đi nơi khác (`roi`).
 - Mua máy, đào tạo và điều người bằng tay đều khoá trong cuộc thi tuần, để điểm trong tuần so được với nhau.
 
+## Màn 0, khách đến xưởng, văn phòng (bản 6.0)
+
+- Màn 0 không phải là cấp riêng: `S.cap` vẫn bằng 1, có thêm `S.m0`. Kịch bản ba đơn ở `M0`, `chayM0`.
+- Khách đến tận nơi: đơn có `cach: 'den'`, `gap` bằng 0 là chưa gặp (`choGap`). Quản lý ra gặp qua việc `gapKhach`, tính trong `chayGap`. Khách tự lấy hàng: `lay: 1`, tính trong `chayLay`.
+- Vị trí quản lý: `S.qm` máy đang đứng, `S.gk` đang ra gặp khách, `S.qd` lúc về tới chỗ. Trạng thái bận hỏi qua `qlBan`, `qlTai`, `qlDung`.
+- Nút lớn trên màn hình lấy từ `viecNen` (`xuong.js`), vẽ ở `veGoi` (`index.html`).
+- Phòng tiếp khách và văn phòng là món `vp` trên mặt bằng, dài thêm theo `VP`. Tính cách: `NET`, `NETMOC`. Đề xuất của trưởng bộ phận: `xetDX`, `traDX`.
+- Lời giới thiệu nhân vật: `GT`. Vai và thẻ nào ẩn: `moVai`, `moTab`.
+- Mọi phần trên đều tắt khi có `S.ct`, để điểm thi tuần không đổi. Sửa luật thì chạy cùng một hạt giống trên bản cũ và bản mới rồi so điểm.
+- Xưởng cất đi khi chơi lại từ màn 0 nằm ở khoá `vao-ca-xuong-in-cu`.
+
 ## Không được đổi
 
 - Khoá lưu `vao-ca-xuong-in-5` (xưởng), `vao-ca-xuong-in-thi` (lượt thi), `vao-ca-xuong-in-cai` (cài đặt), `vcxi-ma` (mã người chơi).
